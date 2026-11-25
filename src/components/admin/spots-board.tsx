@@ -3,12 +3,23 @@
 import { useMemo, useState, useTransition } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { Eye, EyeOff, Flag, MapPin, Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  ChevronDown,
+  Eye,
+  EyeOff,
+  Flag,
+  MapPin,
+  Pencil,
+  Plus,
+  Tags,
+  Trash2,
+} from "lucide-react";
 import {
   deleteSpot,
   dismissPlaceReport,
   setSpotHidden,
 } from "@/app/admin/(protected)/spots/actions";
+import { CategoryManager } from "@/components/admin/category-manager";
 import { SpotFormModal } from "@/components/admin/spot-form-modal";
 import { categoryLabel } from "@/components/map/categories";
 import { Badge } from "@/components/ui/badge";
@@ -23,7 +34,12 @@ const MapCore = dynamic(() => import("@/components/map/map-core"), {
   loading: () => <div className="h-full w-full animate-pulse bg-cream" />,
 });
 
-export type SpotCategory = { id: string; name: string; slug: string };
+export type SpotCategory = {
+  id: string;
+  name: string;
+  slug: string;
+  placeCount: number;
+};
 
 export type AdminSpot = {
   id: string;
@@ -36,7 +52,7 @@ export type AdminSpot = {
   phone: string | null;
   description: string | null;
   hidden: boolean;
-  category: SpotCategory;
+  category: Omit<SpotCategory, "placeCount">;
 };
 
 export type PlaceReport = {
@@ -69,6 +85,9 @@ export function SpotsBoard({
     fromReport: boolean;
   } | null>(null);
   const [deleting, setDeleting] = useState<AdminSpot | null>(null);
+  const [managingCategories, setManagingCategories] = useState(false);
+  // Reports start closed to keep the page simple
+  const [reportsOpen, setReportsOpen] = useState(false);
   // New id so the same toast can show again
   const [notice, setNotice] = useState<{ id: number; text: string } | null>(
     null,
@@ -78,13 +97,20 @@ export function SpotsBoard({
   const showNotice = (text: string) =>
     setNotice((prev) => ({ id: (prev?.id ?? 0) + 1, text }));
 
+  // Back to All if the chosen category was deleted or got a new icon
+  const activeCategory = categories.some((c) => c.slug === category)
+    ? category
+    : "all";
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return places.filter((spot) => {
-      if (category !== "all" && spot.category.slug !== category) return false;
+      if (activeCategory !== "all" && spot.category.slug !== activeCategory) {
+        return false;
+      }
       return !q || `${spot.name} ${spot.address}`.toLowerCase().includes(q);
     });
-  }, [places, category, query]);
+  }, [places, activeCategory, query]);
 
   const selected = filtered.find((s) => s.id === selectedId) ?? filtered[0];
   const placeById = new Map(places.map((p) => [p.id, p]));
@@ -141,19 +167,33 @@ export function SpotsBoard({
           </p>
 
           {reports.length > 0 && (
-            <section className="mt-5 rounded-20 border border-coral/30 bg-coral-soft px-4 pt-4">
-              <div className="flex items-start justify-between gap-3 border-b border-coral-line pb-3">
-                <div>
-                  <h2 className="font-display text-base font-bold text-brown">
+            <section className="mt-5 rounded-20 border border-coral/30 bg-coral-soft px-4">
+              <h2>
+                <button
+                  type="button"
+                  aria-expanded={reportsOpen}
+                  onClick={() => setReportsOpen((open) => !open)}
+                  className="flex w-full items-center justify-between gap-3 py-3.5 text-left"
+                >
+                  <span className="font-display text-base font-bold text-brown">
                     Place reports
-                  </h2>
-                  <p className="text-[13px] text-muted">
-                    Reports from members about map listings
-                  </p>
-                </div>
-                <Badge tone="amber">{reports.length} open</Badge>
-              </div>
-              <div className="divide-y divide-coral-line">
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <Badge tone="amber">{reports.length} open</Badge>
+                    <ChevronDown
+                      size={18}
+                      aria-hidden="true"
+                      className={`text-muted transition-transform ${
+                        reportsOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </span>
+                </button>
+              </h2>
+              <div
+                hidden={!reportsOpen}
+                className="divide-y divide-coral-line border-t border-coral-line"
+              >
                 {reports.map((report) => {
                   const place = placeById.get(report.placeId);
                   return (
@@ -217,7 +257,7 @@ export function SpotsBoard({
             className="-mx-5 mt-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:-mx-7 md:px-7 [&::-webkit-scrollbar]:hidden"
           >
             {chips.map((chip) => {
-              const active = chip.slug === category;
+              const active = chip.slug === activeCategory;
               return (
                 <button
                   key={chip.slug}
@@ -244,6 +284,14 @@ export function SpotsBoard({
               onValueChange={setQuery}
               className="flex-1 bg-white"
             />
+            <Button
+              variant="secondary"
+              aria-label="Manage categories"
+              title="Manage categories"
+              onClick={() => setManagingCategories(true)}
+            >
+              <Tags size={18} aria-hidden="true" />
+            </Button>
             <Button
               onClick={() => setEditing({ spot: null, fromReport: false })}
             >
@@ -365,6 +413,14 @@ export function SpotsBoard({
           showDetailsLink={false}
         />
       </div>
+
+      {managingCategories && (
+        <CategoryManager
+          categories={categories}
+          onClose={() => setManagingCategories(false)}
+          onDone={showNotice}
+        />
+      )}
 
       {editing && (
         <SpotFormModal

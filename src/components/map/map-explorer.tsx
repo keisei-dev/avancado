@@ -103,7 +103,8 @@ export function MapExplorer({
               <MapPin size={18} className="mb-1 text-olive" aria-hidden="true" />
               <p className="text-[15px] font-bold text-brown">No places found</p>
               <p className="text-[13px] text-muted">
-                {query.trim() ? `Nothing matches “${query.trim()}”.` : 'No places in this category yet.'}{' '}
+                {query.trim() ? `Nothing matches “${query.trim()}”.` : 'No places in this category yet.'}
+                <br />
                 Try another category or search.
               </p>
             </div>

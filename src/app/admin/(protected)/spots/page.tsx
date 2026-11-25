@@ -24,7 +24,10 @@ async function SpotsContent() {
   const admin = await requireAdmin();
 
   const [categories, places, reports] = await Promise.all([
-    prisma.placeCategory.findMany({ orderBy: { sortOrder: "asc" } }),
+    prisma.placeCategory.findMany({
+      orderBy: { sortOrder: "asc" },
+      include: { _count: { select: { places: true } } },
+    }),
     prisma.place.findMany({
       orderBy: { name: "asc" },
       include: { category: true },
@@ -43,6 +46,7 @@ async function SpotsContent() {
         id: c.id,
         name: c.name,
         slug: c.slug,
+        placeCount: c._count.places,
       }))}
       places={places.map((place) => ({
         id: place.id,

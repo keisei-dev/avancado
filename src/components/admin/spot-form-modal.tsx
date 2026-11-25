@@ -42,9 +42,8 @@ export function SpotFormModal({
   onSaved: (message: string) => void;
 }) {
   const [name, setName] = useState(spot?.name ?? "");
-  const [categoryId, setCategoryId] = useState(
-    spot?.category.id ?? categories[0]?.id ?? "",
-  );
+  const [categoryId, setCategoryId] = useState(spot?.category.id ?? "");
+  const [categoryMissing, setCategoryMissing] = useState(false);
   const [address, setAddress] = useState(spot?.address ?? "");
   const [openingHours, setOpeningHours] = useState(spot?.openingHours ?? "");
   const [phone, setPhone] = useState(spot?.phone ?? "");
@@ -58,8 +57,9 @@ export function SpotFormModal({
   };
 
   const save = () => {
-    if (!name.trim() || !address.trim() || !description.trim()) {
-      setError("Spot name, address and description are required.");
+    setCategoryMissing(!categoryId);
+    if (!name.trim() || !categoryId || !address.trim() || !description.trim()) {
+      setError("Spot name, category, address and description are required.");
       return;
     }
     startTransition(async () => {
@@ -137,9 +137,19 @@ export function SpotFormModal({
           <span className="relative block">
             <select
               value={categoryId}
-              onChange={(event) => setCategoryId(event.target.value)}
-              className="min-h-11 w-full appearance-none rounded-12 border border-line bg-white px-4 pr-10 text-[15px] text-brown outline-none focus:border-olive focus:shadow-focus"
+              onChange={(event) => {
+                setCategoryId(event.target.value);
+                setCategoryMissing(false);
+                setError(null);
+              }}
+              aria-invalid={categoryMissing || undefined}
+              className={`min-h-11 w-full appearance-none rounded-12 border bg-white px-4 pr-10 text-[15px] outline-none focus:border-olive focus:shadow-focus ${
+                categoryMissing ? "border-coral" : "border-line"
+              } ${categoryId ? "text-brown" : "text-placeholder"}`}
             >
+              <option value="" disabled>
+                Choose a category
+              </option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
@@ -152,6 +162,11 @@ export function SpotFormModal({
               aria-hidden="true"
             />
           </span>
+          {categoryMissing && (
+            <span className="mt-1.5 block text-[13px] text-coral">
+              Choose a category.
+            </span>
+          )}
         </label>
 
         <div className="sm:col-span-2">

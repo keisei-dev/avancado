@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { PlaceStatus, ReportStatus } from "@/generated/prisma/client";
+import { CATEGORY_ICONS } from "@/components/map/categories";
 import { requireAdmin } from "@/lib/auth/admin";
 import { geocodeAddress } from "@/lib/map/geocode";
 import { prisma } from "@/lib/prisma/client";
@@ -297,4 +298,118 @@ export async function dismissPlaceReport(reportId: string): Promise<Result> {
 
   refresh();
   return { ok: true };
+}
+
+// Categories
+
+const ICON_SLUGS = new Set(CATEGORY_ICONS.map((item) => item.slug));
+
+export async function saveCategory(input: {
+  id?: string;
+  name: string;
+  slug: string;
+}): Promise<Result> {
+  const admin = await requireAdmin();
+  const name = input.name.trim();
+  if (!name) return { ok: false, error: "Enter a category name." };
+  if (name.length > 40) {
+    return { ok: false, error: "Keep the name under 40 characters." };
+  }
+  if (!ICON_SLUGS.has(input.slug)) {
+    return { ok: false, error: "Choose an icon." };
+  }
+  if (input.id && !UUID_PATTERN.test(input.id)) {
+    return { ok: false, error: "Category not found." };
+  }
+
+  try {
+    // The icon is the slug, so one icon per category
+    const taken = await prisma.placeCategory.findUnique({
+      where: { slug: input.slug },
+      select: { id: true },
+    });
+    if (taken && taken.id !== input.id) {
+      return { ok: false, error: "Another category uses this icon." };
+    }
+
+    if (input.id) {
+      const updated = await prisma.placeCategory.updateMany({
+        where: { id: input.id },
+        data: { name, slug: input.slug },
+      });
+      if (!updated.count) return { ok: false, error: "Category not found." };
+      await logCategoryAction(admin.id, "UPDATE_CATEGORY", input.id);
+    } else {
+      const last = await prisma.placeCategory.aggregate({
+        _max: { sortOrder: true },
+      });
+      const created = await prisma.placeCategory.create({
+        data: {
+          name,
+          slug: input.slug,
+          sortOrder: (last._max.sortOrder ?? 0) + 1,
+        },
+      });
+      await logCategoryAction(admin.id, "CREATE_CATEGORY", created.id);
+    }
+    refresh();
+    return { ok: true };
+  } catch (error) {
+    console.error("Failed to save category:", error);
+    return { ok: false, error: "Could not save this category." };
+  }
+}
+
+// Saves the whole order at once (drag and drop)
+export async function saveCategoryOrder(ids: string[]): Promise<Result> {
+  await requireAdmin();
+  if (!ids.every((id) => UUID_PATTERN.test(id))) {
+    return { ok: false, error: "Category not found." };
+  }
+
+  const current = await prisma.placeCategory.findMany({ select: { id: true } });
+  const same =
+    current.length === ids.length &&
+    new Set(ids).size === ids.length &&
+    current.every((c) => ids.includes(c.id));
+  if (!same) {
+    return { ok: false, error: "Categories changed. Please try again." };
+  }
+
+  await prisma.$transaction(
+    ids.map((id, i) =>
+      prisma.placeCategory.update({
+        where: { id },
+        data: { sortOrder: i + 1 },
+      }),
+    ),
+  );
+  refresh();
+  return { ok: true };
+}
+
+export async function deleteCategory(id: string): Promise<Result> {
+  const admin = await requireAdmin();
+  if (!UUID_PATTERN.test(id))
+    return { ok: false, error: "Category not found." };
+
+  const places = await prisma.place.count({ where: { categoryId: id } });
+  if (places > 0) {
+    return {
+      ok: false,
+      error: "Move or delete the places in this category first.",
+    };
+  }
+  const result = await prisma.placeCategory.deleteMany({ where: { id } });
+  if (!result.count) return { ok: false, error: "Category not found." };
+
+  await logCategoryAction(admin.id, "DELETE_CATEGORY", id);
+  refresh();
+  return { ok: true };
+}
+
+async function logCategoryAction(adminId: string, action: string, id: string) {
+  await prisma.adminActionLog.create({
+    data: { adminId, action, targetType: "PLACE_CATEGORY", targetId: id },
+  });
 }
