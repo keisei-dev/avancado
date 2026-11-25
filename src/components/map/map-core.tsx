@@ -165,18 +165,19 @@ export default function MapCore({
       )}
 
       {selected && (
-        <div className="absolute right-4 bottom-7 left-4 z-[1000] flex gap-4 rounded-2xl bg-white p-3 shadow-raised tablet:left-auto tablet:w-[400px]">
-          <div className="relative h-[120px] w-[110px] shrink-0 overflow-hidden rounded-12 bg-cream">
+        <div className="absolute right-4 bottom-7 left-4 z-[1000] flex items-center gap-3 rounded-2xl bg-white p-2.5 shadow-raised tablet:left-auto tablet:w-[400px] tablet:items-stretch tablet:gap-4 tablet:p-3">
+          {/* Smaller card on mobile */}
+          <div className="relative size-[72px] shrink-0 overflow-hidden rounded-12 bg-cream tablet:h-[120px] tablet:w-[110px]">
             {selected.imageUrl && (
               <Image src={selected.imageUrl} alt="" fill sizes="110px" className="object-cover" />
             )}
           </div>
-          <div className="min-w-0 flex-1 py-1">
+          <div className="min-w-0 flex-1 tablet:py-1">
             <span className="text-xs font-semibold text-olive-dark">{categoryLabel(selected.category)}</span>
-            <h3 className="truncate font-display text-[17px] font-bold text-brown">{selected.name}</h3>
-            <p className="truncate text-sm text-muted">{selected.address}</p>
+            <h3 className="truncate font-display text-[15px] font-bold text-brown tablet:text-[17px]">{selected.name}</h3>
+            <p className="hidden truncate text-sm text-muted tablet:block">{selected.address}</p>
             {selected.openingHours && (
-              <p className="mt-1 flex items-center gap-1.5 truncate text-sm text-brown-2">
+              <p className="mt-1 hidden items-center gap-1.5 truncate text-sm text-brown-2 tablet:flex">
                 <span className="size-2 shrink-0 rounded-full bg-success" aria-hidden="true" />
                 {selected.openingHours}
               </p>
@@ -184,7 +185,7 @@ export default function MapCore({
             {showDetailsLink && (
               <Link
                 href={`/map/${selected.id}`}
-                className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-olive-dark hover:underline"
+                className="mt-1 inline-flex items-center gap-1 text-sm font-semibold tablet:mt-2 text-olive-dark hover:underline"
               >
                 View place details
                 <ArrowRight size={15} aria-hidden="true" />
