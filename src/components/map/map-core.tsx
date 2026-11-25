@@ -17,10 +17,12 @@ export default function MapCore({
   places,
   selected,
   onSelect,
+  showDetailsLink = true,
 }: {
   places: MapPlace[];
   selected?: MapPlace;
   onSelect: (place: MapPlace) => void;
+  showDetailsLink?: boolean;
 }) {
   const [map, setMap] = useState<L.Map | null>(null);
   const [isMounted, setIsMounted] = useState(false);
@@ -179,13 +181,15 @@ export default function MapCore({
                 {selected.openingHours}
               </p>
             )}
-            <Link
-              href={`/map/${selected.id}`}
-              className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-olive-dark hover:underline"
-            >
-              View place details
-              <ArrowRight size={15} aria-hidden="true" />
-            </Link>
+            {showDetailsLink && (
+              <Link
+                href={`/map/${selected.id}`}
+                className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-olive-dark hover:underline"
+              >
+                View place details
+                <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+            )}
           </div>
         </div>
       )}
