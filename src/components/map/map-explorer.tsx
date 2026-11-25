@@ -48,6 +48,14 @@ export function MapExplorer({
 
   const selected = filtered.find((p) => p.id === selectedId) ?? filtered[0];
 
+  // On mobile the map is above the list, so scroll up to show it
+  const choosePlace = (id: string) => {
+    setSelectedId(id);
+    if (!window.matchMedia('(min-width: 900px)').matches) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   const chooseCategory = (slug: string) => {
     setCategory(slug);
     const first = places.find((p) => slug === 'all' || p.category.slug === slug);
@@ -117,11 +125,11 @@ export function MapExplorer({
                   role="button"
                   tabIndex={0}
                   aria-pressed={active}
-                  onClick={() => setSelectedId(place.id)}
+                  onClick={() => choosePlace(place.id)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      setSelectedId(place.id);
+                      choosePlace(place.id);
                     }
                   }}
                   className={`flex cursor-pointer items-center gap-3.5 rounded-2xl border bg-white p-2.5 transition-shadow hover:shadow-card focus-visible:outline-none focus-visible:shadow-focus ${
@@ -156,7 +164,8 @@ export function MapExplorer({
         </div>
       </section>
 
-      <div className="relative h-[480px] tablet:h-auto tablet:flex-1">
+      {/* Map first on mobile */}
+      <div className="relative order-first h-[380px] tablet:order-none tablet:h-auto tablet:flex-1">
         <MapCore places={filtered} selected={selected} onSelect={(p) => setSelectedId(p.id)} />
       </div>
     </main>
