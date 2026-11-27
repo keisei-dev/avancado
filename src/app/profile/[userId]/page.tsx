@@ -34,7 +34,6 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
       <div className="flex min-w-0 flex-col gap-4">
         <ProfileTabs
           posts={communityPosts.length}
-          postLikes={communityPosts.reduce((sum, post) => sum + post.likeCount, 0)}
           name={publicUser.name}
           areaName={publicUser.areaName}
           createdAt={publicUser.createdAt}

@@ -78,7 +78,7 @@ export default function SittingStats({
             note={
               completedSits === 0
                 ? "no sits yet"
-                : `${completedSits} sit${completedSits === 1 ? "" : "s"}`
+                : "Trusted by local pet parents"
             }
           />
           {/* Cares for */}
@@ -89,8 +89,8 @@ export default function SittingStats({
             label="Cares for"
             note={
               careSpecies.length > 0
-                ? `can care for ${careSpecies.join(" & ")}`
-                : "no pets selected"
+                ? "Furry friends welcome"
+                : "No pets selected"
             }
           />
         </div>

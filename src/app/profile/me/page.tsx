@@ -44,10 +44,6 @@ export default async function ProfilePage() {
           name={data.user.name}
           areaName={data.user.areaName}
           posts={communityPosts.length}
-          postLikes={communityPosts.reduce(
-            (sum, post) => sum + post.likeCount,
-            0,
-          )}
           createdAt={data.user.createdAt}
           rating={data.sitterRating._avg.rating}
           reviewCount={data.sitterRating._count._all}

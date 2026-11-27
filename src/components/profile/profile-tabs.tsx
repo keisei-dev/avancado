@@ -16,7 +16,6 @@ type ProfileTabsProps = {
   name: string;
   areaName?: string | null;
   posts: number;
-  postLikes: number;
   createdAt: Date | string;
   bio?: string | null;
   rating?: number | null;
@@ -47,7 +46,6 @@ export function ProfileTabs({
   name,
   areaName = null,
   posts,
-  postLikes,
   createdAt,
   bio = null,
   rating = null,
@@ -106,7 +104,6 @@ export function ProfileTabs({
               <div className="mt-5">
                 <ProfileStats
                   posts={posts}
-                  postLikes={postLikes}
                   ownerGood={ownerGood}
                   ownerReviews={ownerReviews}
                   createdAt={createdAt}
