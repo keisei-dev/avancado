@@ -1,6 +1,7 @@
 // Shared Gemini helper. Import this only from server code
 
 import { GoogleGenAI } from "@google/genai";
+import "server-only";
 
 // https://ai.google.dev/gemini-api/docs/pricing
 export const GEMINI_MODEL = "gemini-3.5-flash-lite";
