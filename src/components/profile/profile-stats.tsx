@@ -1,10 +1,12 @@
-import { Heart, Images, UserRound, UsersRound } from "lucide-react";
+import { Heart, Images, ThumbsUp, UserRound, UsersRound } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatTile } from "@/components/profile/stat-tile";
 
 type ProfileStatsProps = {
   posts?: number;
   postLikes?: number;
+  ownerGood?: number; // sitters who said "Good" about this owner
+  ownerReviews?: number; // all sitter feedback about this owner
   createdAt?: Date | string;
   bio?: string | null;
   name?: string;
@@ -30,6 +32,8 @@ function getYearsSince(createdAt: Date | string) {
 export default function ProfileStats({
   posts = 0,
   postLikes = 0,
+  ownerGood = 0,
+  ownerReviews = 0,
   createdAt,
   bio = null,
   name = "This member",
@@ -58,6 +62,15 @@ export default function ProfileStats({
       value: postLikes,
       label: "Post reactions",
       note: posts ? `≈ ${Math.round(postLikes / posts)} per post` : "—",
+    },
+    {
+      tone: "butter" as const,
+      icon: <ThumbsUp size={18} aria-hidden="true" />,
+      value: ownerGood,
+      label: "Good sittings",
+      note: ownerReviews
+        ? `${ownerGood} of ${ownerReviews} sitters said good`
+        : "no sitter feedback yet",
     },
     {
       tone: "lavender" as const,
@@ -94,7 +107,7 @@ export default function ProfileStats({
           className="py-6"
         />
       )}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {tiles.map((tile) => (
           <StatTile
             key={tile.label}

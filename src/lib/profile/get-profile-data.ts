@@ -58,5 +58,15 @@ export async function getProfileData(userId: string, viewerId: string) {
         where: { applicantId: userId, status: "ACCEPTED", request: { status: "DONE" } },
     });
 
-    return { user, reviews, sitterRating, pets, postRows, completedSits };
+    // Sitters' feedback about this member as a pet owner:
+    // reviews on requests this member posted (Good = 5, Not great = 1)
+    const ownerReviewWhere = {
+        revieweeId: userId,
+        status: "ACTIVE" as const,
+        request: { authorId: userId },
+    };
+    const ownerGood = await prisma.review.count({ where: { ...ownerReviewWhere, rating: 5 } });
+    const ownerReviews = await prisma.review.count({ where: ownerReviewWhere });
+
+    return { user, reviews, sitterRating, pets, postRows, completedSits, ownerGood, ownerReviews };
 }

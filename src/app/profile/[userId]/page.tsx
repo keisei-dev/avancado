@@ -12,13 +12,11 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
   const member = await getCurrentMember();
   if (!member) redirect("/login");
 
-  // Looking at yourself? Go to your own editable profile instead.
   if (userId === member.id) redirect("/profile/me");
 
   const data = await getProfileData(userId, member.id);
   if (!data) notFound(); // missing or suspended user → 404 page
 
-  // The helper never loads email, so nothing private reaches this page
   const publicUser = data.user;
 
   const communityPosts: CommunityPostView[] = data.postRows.map(
@@ -43,6 +41,8 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
           rating={data.sitterRating._avg.rating}
           reviewCount={data.sitterRating._count._all}
           completedSits={data.completedSits}
+          ownerGood={data.ownerGood}
+          ownerReviews={data.ownerReviews}
           bio={publicUser.bio}
           careSpecies={publicUser.careSpecies}
           certificateName={publicUser.certificateName}

@@ -52,6 +52,8 @@ export default async function ProfilePage() {
           rating={data.sitterRating._avg.rating}
           reviewCount={data.sitterRating._count._all}
           completedSits={data.completedSits}
+          ownerGood={data.ownerGood}
+          ownerReviews={data.ownerReviews}
           bio={data.user.bio}
           careSpecies={data.user.careSpecies}
           certificateName={data.user.certificateName}

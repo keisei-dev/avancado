@@ -22,6 +22,8 @@ type ProfileTabsProps = {
   rating?: number | null;
   reviewCount?: number;
   completedSits?: number;
+  ownerGood?: number;
+  ownerReviews?: number;
   careSpecies?: string[];
   certificateName?: string | null;
   certificateIssuedBy?: string | null;
@@ -51,6 +53,8 @@ export function ProfileTabs({
   rating = null,
   reviewCount = 0,
   completedSits = 0,
+  ownerGood = 0,
+  ownerReviews = 0,
   careSpecies = [],
   certificateName = null,
   certificateIssuedBy = null,
@@ -103,6 +107,8 @@ export function ProfileTabs({
                 <ProfileStats
                   posts={posts}
                   postLikes={postLikes}
+                  ownerGood={ownerGood}
+                  ownerReviews={ownerReviews}
                   createdAt={createdAt}
                   bio={bio}
                   name={name}
