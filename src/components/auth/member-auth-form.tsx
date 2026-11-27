@@ -45,6 +45,8 @@ export function MemberAuthForm({
   );
   const [showPassword, setShowPassword] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
 
   if (state.message)
     return (
@@ -99,7 +101,7 @@ export function MemberAuthForm({
                 autoComplete="given-name"
                 required
                 maxLength={100}
-                placeholder="Maya"
+                placeholder="Enter your first name"
               />
             </label>
             <label className={label}>
@@ -110,7 +112,7 @@ export function MemberAuthForm({
                 autoComplete="family-name"
                 required
                 maxLength={100}
-                placeholder="Thompson"
+                placeholder="Enter your last name"
               />
             </label>
           </div>
@@ -121,10 +123,14 @@ export function MemberAuthForm({
             className={field}
             name="email"
             type="email"
+            value={signup ? undefined : loginEmail}
+            onChange={
+              signup ? undefined : (event) => setLoginEmail(event.target.value)
+            }
             autoComplete="email"
             required
             maxLength={254}
-            placeholder="you@example.com"
+            placeholder="Enter your email address"
           />
         </label>
         <label className={label}>
@@ -133,14 +139,18 @@ export function MemberAuthForm({
             <input
               className={`${field} pr-16`}
               name="password"
+              value={signup ? undefined : loginPassword}
+              onChange={
+                signup
+                  ? undefined
+                  : (event) => setLoginPassword(event.target.value)
+              }
               type={showPassword ? "text" : "password"}
               autoComplete={signup ? "new-password" : "current-password"}
               required
               minLength={signup ? 8 : undefined}
               maxLength={1024}
-              placeholder={
-                signup ? "At least 8 characters" : "Enter your password"
-              }
+              placeholder="Enter your password"
             />
             <button
               type="button"
