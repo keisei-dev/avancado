@@ -1,13 +1,14 @@
 // Care sheet helpers: build the Gemini prompt and clean the reply.
 // Only pet details go to the AI (no owner name, email, phone or address).
-
-import type { PetDetail } from "./types";
+import type { EmergencyContactView, PetDetail, VaccineView } from "./types";
 import {
   formatDateTime,
+  formatDay,
   genderLabel,
   neuterLabel,
   petAge,
   speciesLabel,
+  today,
 } from "./format";
 
 export type CareSheetResult =
@@ -85,4 +86,46 @@ export function cleanCareSheetText(text: string): string {
     .replace(/^#+\s*/gm, "")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+}
+
+// ---------- Facts shown straight from the database (not from the AI) ----------
+
+export type NextVaccine = { vaccineName: string; nextDueOn: string };
+
+export type CareSheetFacts = {
+  nextVaccine: NextVaccine | null;
+  emergency: EmergencyContactView[];
+};
+
+/** The soonest vaccine that is due today or later, or null. */
+export function getNextVaccine(vaccines: VaccineView[]): NextVaccine | null {
+  const now = today();
+  let next: NextVaccine | null = null;
+
+  for (const vaccine of vaccines) {
+    if (!vaccine.nextDueOn || vaccine.nextDueOn < now) continue;
+    if (!next || vaccine.nextDueOn < next.nextDueOn) {
+      next = { vaccineName: vaccine.vaccineName, nextDueOn: vaccine.nextDueOn };
+    }
+  }
+  return next;
+}
+
+export function factsToText({
+  nextVaccine,
+  emergency,
+}: CareSheetFacts): string {
+  const lines: string[] = [];
+  if (nextVaccine) {
+    lines.push(
+      `Next vaccine: ${nextVaccine.vaccineName} (${formatDay(nextVaccine.nextDueOn)})`,
+    );
+  }
+  for (const contact of emergency) {
+    const address = contact.address ? `, ${contact.address}` : "";
+    lines.push(
+      `Emergency contact: ${contact.clinicName}, ${contact.phone}${address}`,
+    );
+  }
+  return lines.join("\n");
 }
