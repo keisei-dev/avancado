@@ -19,6 +19,9 @@ import {
   WeightSummary,
 } from "@/components/my-pets/health-card-bodies";
 
+import { CareSheetSection } from "@/components/my-pets/care-sheet-section";
+import { getNextVaccine } from "@/lib/pets/care-sheet";
+
 export default function PetDetailPage({
   params,
 }: PageProps<"/my-pets/[petId]">) {
@@ -54,6 +57,15 @@ async function PetDashboard({
       <PetProfileCard
         pet={detail.pet}
         action={<EditPetButton memberId={member.id} pet={detail.pet} />}
+      />
+      <CareSheetSection
+        key={pet.id}
+        petId={pet.id}
+        petName={pet.name}
+        facts={{
+          nextVaccine: getNextVaccine(logs.vaccine),
+          emergency: logs.emergency,
+        }}
       />
       <section className="flex flex-col gap-3">
         <div className="flex flex-wrap items-end justify-between gap-2">
