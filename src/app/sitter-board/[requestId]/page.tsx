@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import { connection } from 'next/server';
 import Image from 'next/image';
 import Link from 'next/link';
+import { MessageButton } from '@/components/sitter-board/message-button';
 import {
   Activity,
   ArrowLeft,
@@ -224,10 +225,14 @@ export default async function SitterDetailPage({ params }: PageProps) {
                   label="Selected sitter"
                   stats={statsLine(stats[matched.applicantId])}
                   action={
-                    <Link href="/messages" className={sendMessageClass}>
+                    <MessageButton
+                      requestId={req.id}
+                      applicantId={matched.applicantId}
+                      className={sendMessageClass}
+                    >
                       <MessageCircle size={14} aria-hidden="true" />
                       Send message
-                    </Link>
+                    </MessageButton>
                   }
                 />
               </div>
@@ -354,13 +359,14 @@ export default async function SitterDetailPage({ params }: PageProps) {
               Review applicants ({applicantCount})
             </a>
           ) : isMine && req.status === 'MATCHED' && matched ? (
-            <Link
-              href="/messages"
+            <MessageButton
+              requestId={req.id}
+              applicantId={matched.applicantId}
               className={buttonClass({ variant: 'primary', size: 'md', className: 'w-full' })}
             >
               <MessageCircle size={17} aria-hidden="true" />
               Message {firstName(matched.applicant.name)}
-            </Link>
+            </MessageButton>
           ) : isMine && req.status === 'DONE' ? (
             <p className="flex items-center justify-center gap-2 rounded-12 bg-success-soft px-4 py-3.5 text-sm font-semibold text-success">
               <CircleCheck size={16} aria-hidden="true" />
@@ -407,13 +413,13 @@ export default async function SitterDetailPage({ params }: PageProps) {
               }
             />
           ) : myApplication?.status === 'ACCEPTED' && req.status === 'MATCHED' ? (
-            <Link
-              href="/messages"
+            <MessageButton
+              requestId={req.id}
               className={buttonClass({ variant: 'primary', size: 'md', className: 'w-full' })}
             >
               <MessageCircle size={17} aria-hidden="true" />
               Send message
-            </Link>
+            </MessageButton>
           ) : (
             <AsideStatus>{closedText}</AsideStatus>
           )}

@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
+import { MessageButton } from '@/components/sitter-board/message-button';
 import { Check, ChevronDown, CircleCheck, Star, UsersRound } from 'lucide-react';
 import { selectSitter } from '@/app/sitter-board/[requestId]/actions';
 import { Avatar } from '@/components/ui/avatar';
@@ -26,12 +27,14 @@ export type ApplicantItem = {
 type Sort = 'earliest' | 'rating';
 
 function ApplicantCard({
+  requestId,
   applicant,
   selected,
   dimmed,
   onSelect,
   onChoose,
 }: {
+  requestId: string;
   applicant: ApplicantItem;
   selected: boolean;
   dimmed: boolean;
@@ -100,13 +103,13 @@ function ApplicantCard({
       </p>
 
       <div className="mt-4 grid grid-cols-2 gap-2.5">
-        <Link
-          href="/messages"
-          onClick={(event) => event.stopPropagation()}
+        <MessageButton
+          requestId={requestId}
+          applicantId={applicant.userId}
           className={buttonClass({ variant: 'secondary', size: 'sm' })}
         >
           Send message
-        </Link>
+        </MessageButton>
         <Button
           size="sm"
           disabled={applicant.cancelled}
@@ -216,6 +219,7 @@ export function ApplicantList({
               {sorted.map((a) => (
                 <ApplicantCard
                   key={a.id}
+                  requestId={requestId}
                   applicant={a}
                   selected={selected === a.id}
                   dimmed={Boolean(selected) && selected !== a.id}
@@ -291,9 +295,15 @@ export function ApplicantList({
         }
         footer={
           <div className="flex w-full! justify-center gap-2.5">
-            <Link href="/messages" className={buttonClass({ variant: 'secondary' })}>
-              Send message
-            </Link>
+            {congrats && (
+              <MessageButton
+                requestId={requestId}
+                applicantId={congrats.userId}
+                className={buttonClass({ variant: 'secondary' })}
+              >
+                Send message
+              </MessageButton>
+            )}
             <Link
               href="/sitter-board/my-requests?status=MATCHED"
               className={buttonClass({ variant: 'primary' })}

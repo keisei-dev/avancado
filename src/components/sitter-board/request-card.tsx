@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { MessageButton } from '@/components/sitter-board/message-button';
 import type { ReactNode } from 'react';
 import {
   Activity,
@@ -154,13 +155,13 @@ export function RequestCard({
   return (
     <div className="bg-white rounded-2xl border border-line shadow-card overflow-hidden flex flex-col justify-between hover:shadow-raised transition-shadow">
       <div>
-        <div className="relative w-full h-52 bg-ivory">
+        <div className="relative w-full aspect-[3/2] bg-ivory">
           {req.pet?.imageUrl ? (
             <Image
               src={req.pet.imageUrl}
               alt={req.pet.name}
               fill
-              sizes="(min-width: 768px) 50vw, 100vw"
+              sizes="(min-width: 1240px) 33vw, (min-width: 768px) 50vw, 100vw"
               className="object-cover"
             />
           ) : (
@@ -258,10 +259,14 @@ export function RequestCard({
                 label="Selected sitter"
                 stats={statsLine(sitterStats?.[matched.applicantId])}
                 action={
-                  <Link href="/messages" className={sendMessageClass}>
+                  <MessageButton
+                    requestId={req.id}
+                    applicantId={matched.applicantId}
+                    className={sendMessageClass}
+                  >
                     <MessageCircle size={14} aria-hidden="true" />
                     Send message
-                  </Link>
+                  </MessageButton>
                 }
               />
             </div>
@@ -303,10 +308,13 @@ export function RequestCard({
               title="Matched with a neighbour"
               text="You can chat with the owner in Messages."
               action={
-                <Link href="/messages" className={buttonClass({ variant: 'primary', size: 'sm' })}>
+                <MessageButton
+                  requestId={req.id}
+                  className={buttonClass({ variant: 'primary', size: 'sm' })}
+                >
                   <Check size={14} aria-hidden="true" />
                   Send message
-                </Link>
+                </MessageButton>
               }
             />
           )}
