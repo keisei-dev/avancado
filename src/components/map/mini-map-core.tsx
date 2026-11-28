@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { MapContainer, Marker, TileLayer } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { placePin, TILE_ATTRIBUTION, TILE_URL } from './pins';
@@ -15,6 +16,18 @@ export default function MiniMapCore({
   slug: string;
   name: string;
 }) {
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setIsMounted(true);
+    return () => setIsMounted(false);
+  }, []);
+
+  if (!isMounted) {
+    return <div className="h-full w-full animate-pulse bg-cream" />;
+  }
+
   return (
     <MapContainer
       center={[latitude, longitude]}
