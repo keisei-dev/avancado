@@ -82,17 +82,20 @@ function ApplicantCard({
             View profile →
           </Link>
         </div>
-        {selected && (
-          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-olive text-white">
-            <Check size={14} aria-hidden="true" />
-          </span>
-        )}
+        {/* Always keep the space so the card doesn't shift */}
+        <span
+          className={`grid size-6 shrink-0 place-items-center rounded-full bg-olive text-white ${
+            selected ? '' : 'invisible'
+          }`}
+        >
+          <Check size={14} aria-hidden="true" />
+        </span>
       </div>
 
       <span className="mt-4 mb-2 block text-[13px] text-muted">
         Message from {firstName(applicant.name)}
       </span>
-      <p className="flex-1 rounded-16 bg-ivory px-4 py-3.5 text-[15px] leading-relaxed text-brown-2 whitespace-pre-line">
+      <p className="flex-1 rounded-16 bg-ivory px-4 py-3.5 text-[15px] leading-relaxed text-brown-2 whitespace-pre-line wrap-break-word">
         {applicant.message}
       </p>
 

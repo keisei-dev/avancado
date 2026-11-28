@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { connection } from 'next/server';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -183,7 +184,7 @@ export default async function SitterDetailPage({ params }: PageProps) {
               <span className="text-xs text-muted">Posted {timeAgo(new Date(req.createdAt))}</span>
             </div>
 
-            <h1 className="text-[30px] font-display font-bold tracking-[-0.02em] leading-[1.2] text-brown mb-6">
+            <h1 className="text-[30px] font-display font-bold tracking-[-0.02em] leading-[1.2] text-brown mb-6 wrap-break-word">
               {req.title}
             </h1>
 
@@ -194,11 +195,12 @@ export default async function SitterDetailPage({ params }: PageProps) {
                   <div className="min-w-0">
                     <span className="block text-xs text-muted">{label}</span>
                     <span className="block text-sm font-semibold leading-snug text-brown">
+                      {/* Space outside the span so the parts can wrap */}
                       {parts.map((part, i) => (
-                        <span key={i} className="whitespace-nowrap">
+                        <Fragment key={i}>
                           {i > 0 && ' '}
-                          {part}
-                        </span>
+                          <span className="whitespace-nowrap">{part}</span>
+                        </Fragment>
                       ))}
                     </span>
                   </div>
@@ -209,7 +211,7 @@ export default async function SitterDetailPage({ params }: PageProps) {
             <h2 className="text-lg font-display font-bold text-brown mb-2">
               About the care request
             </h2>
-            <p className="text-[15px] text-brown-2 whitespace-pre-line leading-relaxed mb-8">
+            <p className="text-[15px] text-brown-2 whitespace-pre-line wrap-break-word leading-relaxed mb-8">
               {req.description}
             </p>
 
