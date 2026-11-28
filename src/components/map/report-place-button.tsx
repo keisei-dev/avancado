@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useLayoutEffect, useState, useTransition } from "react";
 import Link from "next/link";
-import { Ban, CircleCheck, Flag } from "lucide-react";
+import { CircleCheck, Flag } from "lucide-react";
 import { reportPlace } from "@/app/map/report-actions";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
-import { PLACE_REPORT_REASONS } from "@/lib/report/place-reasons";
+import { Textarea } from "@/components/ui/text-area";
+import { OTHER_DETAILS_MAX, PLACE_REPORT_REASONS } from "@/lib/report/place-reasons";
 
 export function ReportPlaceButton({
   placeId,
@@ -21,9 +22,22 @@ export function ReportPlaceButton({
 }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
+  const [details, setDetails] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [done, setDone] = useState(false);
+
+  const reset = () => {
+    setOpen(false);
+    setReason("");
+    setDetails("");
+    setError(null);
+  };
+
+  // Next keeps a visited page's state, so clear the form when we leave
+  useLayoutEffect(() => () => reset(), []);
+
+  const isOther = reason === "Other";
 
   const label = (
     <>
@@ -41,9 +55,7 @@ export function ReportPlaceButton({
   }
 
   const close = () => {
-    if (pending) return;
-    setOpen(false);
-    setError(null);
+    if (!pending) reset();
   };
 
   const submit = () => {
@@ -51,14 +63,13 @@ export function ReportPlaceButton({
       const formData = new FormData();
       formData.set("placeId", placeId);
       formData.set("reason", reason);
+      formData.set("details", details);
       const result = await reportPlace(formData);
       if (!result.ok) {
         setError(result.error);
         return;
       }
-      setOpen(false);
-      setReason("");
-      setError(null);
+      reset();
       setDone(true);
     });
   };
@@ -80,7 +91,11 @@ export function ReportPlaceButton({
             <Button variant="secondary" onClick={close} disabled={pending}>
               Cancel
             </Button>
-            <Button loading={pending} disabled={!reason} onClick={submit}>
+            <Button
+              loading={pending}
+              disabled={!reason || (isOther && !details.trim())}
+              onClick={submit}
+            >
               <Flag size={16} aria-hidden="true" />
               Report
             </Button>
@@ -107,15 +122,29 @@ export function ReportPlaceButton({
                 className="size-5 shrink-0 accent-olive"
               />
               <span className="min-w-0">
-                <span className="flex items-center gap-1.5 text-[15px] font-semibold text-brown">
-                  <Ban size={14} className="shrink-0 text-brown-2" aria-hidden="true" />
-                  {item.label}
-                </span>
+                <span className="block text-[15px] font-semibold text-brown">{item.label}</span>
                 <span className="mt-0.5 block text-sm text-muted">{item.description}</span>
               </span>
             </label>
           ))}
         </fieldset>
+        {isOther && (
+          <label className="mt-3 block">
+            <span className="sr-only">What is wrong?</span>
+            <Textarea
+              value={details}
+              onValueChange={(value) => {
+                setDetails(value);
+                setError(null);
+              }}
+              rows={3}
+              maxLength={OTHER_DETAILS_MAX}
+              disabled={pending}
+              placeholder="Tell us what is wrong with this listing"
+              autoFocus
+            />
+          </label>
+        )}
         {error ? (
           <p role="alert" className="mt-3 text-sm text-coral">
             {error}

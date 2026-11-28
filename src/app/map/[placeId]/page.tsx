@@ -72,27 +72,35 @@ export default async function PlaceDetailPage({ params }: PageProps<'/map/[place
               {place.address}
             </p>
 
-            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-line py-3.5 text-sm text-brown-2">
-              {place.openingHours && (
-                <span className="flex items-center gap-1.5">
-                  <Clock size={15} className="text-muted" aria-hidden="true" />
-                  {place.openingHours}
+            {/* No empty row when there are no hours or phone */}
+            {place.openingHours || place.phone ? (
+              <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-line py-3.5 text-sm text-brown-2">
+                {place.openingHours && (
+                  <span className="flex items-center gap-1.5">
+                    <Clock size={15} className="text-muted" aria-hidden="true" />
+                    {place.openingHours}
+                  </span>
+                )}
+                {place.phone && (
+                  <a
+                    href={`tel:${place.phone.replace(/[^0-9+]/g, '')}`}
+                    className="flex items-center gap-1.5 hover:text-brown"
+                  >
+                    <Phone size={15} className="text-muted" aria-hidden="true" />
+                    {place.phone}
+                  </a>
+                )}
+                <span className="flex items-center gap-1.5 sm:ml-auto">
+                  <History size={15} className="text-muted" aria-hidden="true" />
+                  Updated {updatedLabel(place.updatedAt)}
                 </span>
-              )}
-              {place.phone && (
-                <a
-                  href={`tel:${place.phone.replace(/[^0-9+]/g, '')}`}
-                  className="flex items-center gap-1.5 hover:text-brown"
-                >
-                  <Phone size={15} className="text-muted" aria-hidden="true" />
-                  {place.phone}
-                </a>
-              )}
-              <span className="flex items-center gap-1.5 sm:ml-auto">
-                <History size={15} className="text-muted" aria-hidden="true" />
+              </div>
+            ) : (
+              <p className="mt-2 flex items-center gap-1.5 text-sm text-muted">
+                <History size={15} aria-hidden="true" />
                 Updated {updatedLabel(place.updatedAt)}
-              </span>
-            </div>
+              </p>
+            )}
 
             {isStale && (
               <div
