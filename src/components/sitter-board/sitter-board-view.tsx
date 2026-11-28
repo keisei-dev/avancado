@@ -239,7 +239,7 @@ export function SitterBoardView({ tab: initialTab }: { tab: SitterBoardTab }) {
       )}
 
       {/* Sitter request cards grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 wide:grid-cols-3 gap-6">
         {error ? (
           <p className="text-coral md:col-span-2">{error}</p>
         ) : !board ? (

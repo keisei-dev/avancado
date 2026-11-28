@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, type ReactNode } from "react";
+import { useLayoutEffect, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { Flag } from "lucide-react";
 import { reportSitterRequest } from "@/app/sitter-board/report-actions";
@@ -39,9 +39,20 @@ export function ReportRequestButton({
 }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<SitterReportReason | null>(null);
+  const [details, setDetails] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const { message, showToast } = useToast();
+
+  const reset = () => {
+    setOpen(false);
+    setReason(null);
+    setDetails("");
+    setError(null);
+  };
+
+  // Next keeps a visited page's state, so clear the form when we leave
+  useLayoutEffect(() => () => reset(), []);
 
   if (isOwn) {
     return null;
@@ -58,10 +69,7 @@ export function ReportRequestButton({
   }
 
   const close = () => {
-    if (pending) return;
-    setOpen(false);
-    setError(null);
-    setReason(null);
+    if (!pending) reset();
   };
 
   const submit = () => {
@@ -70,14 +78,13 @@ export function ReportRequestButton({
       const formData = new FormData();
       formData.set("requestId", requestId);
       formData.set("reason", reason);
+      formData.set("details", details);
       const result = await reportSitterRequest(formData);
       if (!result.ok) {
         setError(result.error);
         return;
       }
-      setOpen(false);
-      setReason(null);
-      setError(null);
+      reset();
       showToast("Your report was received.");
     });
   };
@@ -99,6 +106,11 @@ export function ReportRequestButton({
         selectedReason={reason}
         onReasonChange={(next) => {
           setReason(next);
+          setError(null);
+        }}
+        details={details}
+        onDetailsChange={(next) => {
+          setDetails(next);
           setError(null);
         }}
         pending={pending}

@@ -2,10 +2,12 @@
 
 import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
-import { Ban, Check, Flag, X } from "lucide-react";
+import { Check, Flag, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/text-area";
 import { cn } from "@/lib/cn";
 import {
+  OTHER_DETAILS_MAX,
   SITTER_REPORT_REASONS,
   type SitterReportReason,
 } from "@/lib/report/sitter-reasons";
@@ -18,6 +20,8 @@ export function ReportModal({
   onClose,
   selectedReason,
   onReasonChange,
+  details,
+  onDetailsChange,
   pending = false,
   error = null,
   onSubmit,
@@ -26,6 +30,8 @@ export function ReportModal({
   onClose: () => void;
   selectedReason: SitterReportReason | null;
   onReasonChange: (reason: SitterReportReason) => void;
+  details: string;
+  onDetailsChange: (details: string) => void;
   pending?: boolean;
   error?: string | null;
   onSubmit: () => void | Promise<void>;
@@ -35,6 +41,8 @@ export function ReportModal({
   const descriptionId = useId();
   const groupName = useId();
   const onCloseRef = useRef(onClose);
+  const isOther = selectedReason === "Other";
+  const canSubmit = Boolean(selectedReason) && (!isOther || details.trim() !== "");
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -167,8 +175,7 @@ export function ReportModal({
                     <Check size={12} strokeWidth={3} />
                   </span>
                   <span className="min-w-0">
-                    <span className="flex items-center gap-1.5 text-sm font-semibold text-brown">
-                      <Ban size={14} aria-hidden="true" className="shrink-0" />
+                    <span className="block text-sm font-semibold text-brown">
                       {reason.key}
                     </span>
                     <span className="mt-0.5 block text-xs leading-5 text-muted">
@@ -179,6 +186,21 @@ export function ReportModal({
               );
             })}
           </fieldset>
+
+          {isOther ? (
+            <label className="mt-3 block">
+              <span className="sr-only">What is wrong?</span>
+              <Textarea
+                value={details}
+                onValueChange={onDetailsChange}
+                rows={3}
+                maxLength={OTHER_DETAILS_MAX}
+                disabled={pending}
+                placeholder="Tell us what is wrong with this request"
+                autoFocus
+              />
+            </label>
+          ) : null}
 
           {error ? (
             <p role="alert" className="mt-3 text-sm text-coral">
@@ -193,11 +215,11 @@ export function ReportModal({
             <Button
               variant="primary"
               loading={pending}
-              disabled={!selectedReason}
-              aria-disabled={!selectedReason || pending}
+              disabled={!canSubmit}
+              aria-disabled={!canSubmit || pending}
               className="disabled:cursor-not-allowed disabled:opacity-50"
               onClick={() => {
-                if (!selectedReason) return;
+                if (!canSubmit) return;
                 onSubmit();
               }}
             >

@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
+import { MessageButton } from '@/components/sitter-board/message-button';
 import { Check, ChevronDown, CircleCheck, Star, UsersRound } from 'lucide-react';
 import { selectSitter } from '@/app/sitter-board/[requestId]/actions';
 import { Avatar } from '@/components/ui/avatar';
@@ -26,12 +27,14 @@ export type ApplicantItem = {
 type Sort = 'earliest' | 'rating';
 
 function ApplicantCard({
+  requestId,
   applicant,
   selected,
   dimmed,
   onSelect,
   onChoose,
 }: {
+  requestId: string;
   applicant: ApplicantItem;
   selected: boolean;
   dimmed: boolean;
@@ -82,28 +85,31 @@ function ApplicantCard({
             View profile →
           </Link>
         </div>
-        {selected && (
-          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-olive text-white">
-            <Check size={14} aria-hidden="true" />
-          </span>
-        )}
+        {/* Always keep the space so the card doesn't shift */}
+        <span
+          className={`grid size-6 shrink-0 place-items-center rounded-full bg-olive text-white ${
+            selected ? '' : 'invisible'
+          }`}
+        >
+          <Check size={14} aria-hidden="true" />
+        </span>
       </div>
 
       <span className="mt-4 mb-2 block text-[13px] text-muted">
         Message from {firstName(applicant.name)}
       </span>
-      <p className="flex-1 rounded-16 bg-ivory px-4 py-3.5 text-[15px] leading-relaxed text-brown-2 whitespace-pre-line">
+      <p className="flex-1 rounded-16 bg-ivory px-4 py-3.5 text-[15px] leading-relaxed text-brown-2 whitespace-pre-line wrap-break-word">
         {applicant.message}
       </p>
 
       <div className="mt-4 grid grid-cols-2 gap-2.5">
-        <Link
-          href="/messages"
-          onClick={(event) => event.stopPropagation()}
+        <MessageButton
+          requestId={requestId}
+          applicantId={applicant.userId}
           className={buttonClass({ variant: 'secondary', size: 'sm' })}
         >
           Send message
-        </Link>
+        </MessageButton>
         <Button
           size="sm"
           disabled={applicant.cancelled}
@@ -213,6 +219,7 @@ export function ApplicantList({
               {sorted.map((a) => (
                 <ApplicantCard
                   key={a.id}
+                  requestId={requestId}
                   applicant={a}
                   selected={selected === a.id}
                   dimmed={Boolean(selected) && selected !== a.id}
@@ -288,9 +295,15 @@ export function ApplicantList({
         }
         footer={
           <div className="flex w-full! justify-center gap-2.5">
-            <Link href="/messages" className={buttonClass({ variant: 'secondary' })}>
-              Send message
-            </Link>
+            {congrats && (
+              <MessageButton
+                requestId={requestId}
+                applicantId={congrats.userId}
+                className={buttonClass({ variant: 'secondary' })}
+              >
+                Send message
+              </MessageButton>
+            )}
             <Link
               href="/sitter-board/my-requests?status=MATCHED"
               className={buttonClass({ variant: 'primary' })}
