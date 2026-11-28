@@ -5,7 +5,11 @@ import { ReportStatus } from "@/generated/prisma/client";
 import { assertNotAdmin } from "@/lib/auth/admin";
 import { getCurrentMember } from "@/lib/auth/member";
 import { prisma } from "@/lib/prisma/client";
-import { isSitterReportReason } from "@/lib/report/sitter-reasons";
+import {
+  isSitterReportReason,
+  OTHER_DETAILS_MAX,
+  otherReason,
+} from "@/lib/report/sitter-reasons";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -36,6 +40,14 @@ export async function reportSitterRequest(
     return { ok: false, error: "Choose a reason for this report." };
   }
 
+  const details = String(formData.get("details") ?? "").trim();
+  if (reason === "Other") {
+    if (!details) return { ok: false, error: "Tell us what is wrong." };
+    if (details.length > OTHER_DETAILS_MAX) {
+      return { ok: false, error: `Keep it under ${OTHER_DETAILS_MAX} characters.` };
+    }
+  }
+
   const request = await prisma.sitterRequest.findUnique({
     where: { id: requestId },
     select: { id: true, authorId: true },
@@ -63,7 +75,7 @@ export async function reportSitterRequest(
     data: {
       reporterId: member.id,
       requestId,
-      reason,
+      reason: reason === "Other" ? otherReason(details) : reason,
       status: ReportStatus.OPEN,
     },
   });
