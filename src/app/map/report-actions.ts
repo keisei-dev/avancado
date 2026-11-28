@@ -5,7 +5,11 @@ import { PlaceStatus, ReportStatus } from "@/generated/prisma/client";
 import { assertNotAdmin } from "@/lib/auth/admin";
 import { getCurrentMember } from "@/lib/auth/member";
 import { prisma } from "@/lib/prisma/client";
-import { isPlaceReportReason } from "@/lib/report/place-reasons";
+import {
+  isPlaceReportReason,
+  OTHER_DETAILS_MAX,
+  otherReason,
+} from "@/lib/report/place-reasons";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -33,6 +37,15 @@ export async function reportPlace(formData: FormData): Promise<ReportPlaceResult
     return { ok: false, error: "Choose a reason for this report." };
   }
 
+  const details = String(formData.get("details") ?? "").trim();
+  if (reason === "Other") {
+    if (!details) return { ok: false, error: "Tell us what is wrong." };
+    if (details.length > OTHER_DETAILS_MAX) {
+      return { ok: false, error: `Keep it under ${OTHER_DETAILS_MAX} characters.` };
+    }
+  }
+  const savedReason = reason === "Other" ? otherReason(details) : reason;
+
   const place = await prisma.place.findFirst({
     where: { id: placeId, status: PlaceStatus.ACTIVE },
     select: { id: true },
@@ -50,7 +63,7 @@ export async function reportPlace(formData: FormData): Promise<ReportPlaceResult
   }
 
   await prisma.report.create({
-    data: { reporterId: member.id, placeId, reason, status: ReportStatus.OPEN },
+    data: { reporterId: member.id, placeId, reason: savedReason, status: ReportStatus.OPEN },
   });
 
   revalidatePath("/admin");

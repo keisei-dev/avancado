@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { SearchField } from "@/components/ui/search-field";
 import { Toast } from "@/components/ui/toast";
+import { splitPlaceReason } from "@/lib/report/place-reasons";
 
 // Same map as the user site
 const MapCore = dynamic(() => import("@/components/map/map-core"), {
@@ -196,6 +197,7 @@ export function SpotsBoard({
               >
                 {reports.map((report) => {
                   const place = placeById.get(report.placeId);
+                  const { label, details } = splitPlaceReason(report.reason);
                   return (
                     <article key={report.id} className="py-3">
                       <div className="min-w-0">
@@ -204,8 +206,13 @@ export function SpotsBoard({
                         </strong>
                         <span className="mt-0.5 flex items-center gap-1.5 text-[13px] text-coral">
                           <Flag size={12} aria-hidden="true" />
-                          {report.reason} · {report.date}
+                          {label} · {report.date}
                         </span>
+                        {details && (
+                          <p className="mt-1.5 text-[13px] wrap-break-word whitespace-pre-line text-brown-2">
+                            {details}
+                          </p>
+                        )}
                       </div>
                       <div className="mt-2.5 flex flex-wrap gap-2">
                         <button

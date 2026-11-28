@@ -73,7 +73,7 @@ export function MapExplorer({
           </h1>
           <SearchField
             label="Search places"
-            placeholder="Search places"
+            placeholder="Search by name"
             value={query}
             onValueChange={setQuery}
             className="bg-white"
