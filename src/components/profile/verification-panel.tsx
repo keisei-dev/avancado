@@ -69,41 +69,47 @@ export default function VerificationPanel({
 
 
   return (
+    // Phone: stacked (icon + text, then a full-width button). sm and up: one row, same as before.
     <div
-      className={`flex flex-col items-start gap-4 rounded-16 bg-white border p-5 sm:flex-row sm:items-center ${content.border}`}
+      className={`flex flex-col gap-3 rounded-16 bg-white border p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5 ${content.border}`}
     >
-      {/* Status icon */}
-      <div className={`grid size-12 shrink-0 place-items-center rounded-12 ${content.iconBox}`}>
-        <Icon size={22} aria-hidden="true" />
-      </div>
-
-      {/* Text */}
-      <div className="flex flex-1 flex-col gap-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-lg font-semibold">{content.title}</h2>
-          <Badge tone={content.tone}>{content.label}</Badge>
+      {/* Icon + text side by side on every screen */}
+      <div className="flex flex-1 items-start gap-3 sm:items-center sm:gap-4">
+        {/* Status icon: a bit smaller on phones */}
+        <div className={`grid size-10 shrink-0 place-items-center rounded-12 sm:size-12 ${content.iconBox}`}>
+          <Icon size={20} aria-hidden="true" />
         </div>
-        <p className="text-sm text-muted">{content.description}</p>
 
-        {status === "rejected" &&
-          rejectionReason &&
-          rejectionReason !== "Rejected by admin" && (
-            <p className="text-sm text-coral">Reason: {rejectionReason}</p>
-          )}
+        {/* Text */}
+        <div className="flex flex-1 flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-base font-semibold sm:text-lg">{content.title}</h2>
+            <Badge tone={content.tone}>{content.label}</Badge>
+          </div>
+          <p className="text-sm text-muted">{content.description}</p>
+
+          {status === "rejected" &&
+            rejectionReason &&
+            rejectionReason !== "Rejected by admin" && (
+              <p className="text-sm text-coral">Reason: {rejectionReason}</p>
+            )}
+        </div>
       </div>
 
+      {/* Full width on phones, normal size from sm up */}
       {content.button && (
         <Link
           href="/profile/me/verification"
-          className={`shrink-0 sm:ml-auto ${buttonClass({ size: "md" })}`}
+          className={`w-full shrink-0 sm:ml-auto sm:w-auto ${buttonClass({ size: "md" })}`}
         >
           {content.button}
         </Link>
       )}
+      {/* Phones: hidden, the "Under review" badge already says it */}
       {status === "pending" && (
         <span
           aria-disabled="true"
-          className={`shrink-0 sm:ml-auto ${buttonClass({ size: "md", variant: "secondary" })} pointer-events-none opacity-60`}
+          className={`shrink-0 max-sm:hidden sm:ml-auto ${buttonClass({ size: "md", variant: "secondary" })} pointer-events-none opacity-60`}
         >
           Pending
         </span>

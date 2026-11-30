@@ -6,7 +6,7 @@ import { ProfileTabs } from "@/components/profile/profile-tabs";
 import type { CommunityPostView } from "@/components/community/post-card";
 import { getProfileData } from "@/lib/profile/get-profile-data";
 import { getVerificationStatus } from "@/lib/profile/get-verification-status";
-
+export const instant = false;
 export default async function ProfilePage() {
   const member = await getCurrentMember();
 
@@ -25,8 +25,8 @@ export default async function ProfilePage() {
   const verification = await getVerificationStatus(member.id, member.isVerified);
 
   return (
-    <main className="mx-auto grid w-full grid-cols-1 gap-8 p-7 sm:grid-cols-[320px_1fr] sm:p-8">
-      <div>
+    <main className="mx-auto grid w-full grid-cols-1 gap-8 p-4 max-w-[1200px] sm:p-8 lg:grid-cols-[320px_1fr]">
+      <div className="">
         <ProfileSummaryCard
           // Only my own page shows my email
           user={{ ...data.user, email: member.email }}

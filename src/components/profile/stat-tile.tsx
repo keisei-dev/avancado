@@ -27,21 +27,26 @@ export function StatTile({
 }: StatTileProps) {
   const colors = TONES[tone];
   return (
-    <div className={`flex flex-col gap-0.5 rounded-16 p-4 ${colors.tile}`}>
+    // Phone: a short row (icon left, text right). sm and up: a tile (icon on top), same as before.
+    <div
+      className={`flex items-center gap-3 rounded-16 px-4 py-3 sm:flex-col sm:items-start sm:gap-0.5 sm:p-4 ${colors.tile}`}
+    >
       <span
-        className={`mb-2 grid size-9 place-items-center rounded-full ${colors.icon}`}
+        className={`grid size-9 shrink-0 place-items-center rounded-full sm:mb-2 ${colors.icon}`}
       >
         {icon}
       </span>
-      <strong
-        className={`font-display font-extrabold leading-tight text-brown ${
-          small ? "text-xl" : "text-2xl"
-        }`}
-      >
-        {value}
-      </strong>
-      <span className="text-sm font-semibold text-brown-2">{label}</span>
-      {note && <small className="text-xs text-muted">{note}</small>}
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <strong
+          className={`font-display font-extrabold leading-tight text-brown ${
+            small ? "text-lg sm:text-xl" : "text-xl sm:text-2xl"
+          }`}
+        >
+          {value}
+        </strong>
+        <span className="text-sm font-semibold text-brown-2">{label}</span>
+        {note && <small className="text-xs text-muted">{note}</small>}
+      </div>
     </div>
   );
 }

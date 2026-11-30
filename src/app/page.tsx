@@ -18,7 +18,7 @@ export default async function Home() {
     await getHomeData(member?.id ?? null);
 
   return (
-    <main className="grid gap-8 p-6 sm:p-8 xl:grid-cols-[1fr_320px]">
+    <main className="grid gap-8 p-6 sm:p-8 xl:grid-cols-[1fr_320px] max-w-[1200px] mx-auto">
       <div className="flex min-w-0 flex-col gap-8">
         <Hero
           name={member?.name ?? null}

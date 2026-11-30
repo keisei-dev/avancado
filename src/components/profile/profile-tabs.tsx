@@ -83,7 +83,7 @@ export function ProfileTabs({
       <div className="flex flex-col gap-4">
         {activeTab === "community" ? (
           <>
-            <div className="rounded-16 border border-line bg-white p-6">
+            <div className="rounded-16 border border-line bg-white p-4 sm:p-6">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <h2 className="text-lg font-semibold">About me</h2>
@@ -117,7 +117,7 @@ export function ProfileTabs({
 
             {/* community posts */}
 
-            <div className="rounded-16 border border-line bg-white p-6">
+            <div className="rounded-16 border border-line bg-white p-4 sm:p-6">
               <h2 className="text-lg font-semibold">Community posts</h2>
               <p className="text-sm text-muted">
                 {canEdit
@@ -126,9 +126,11 @@ export function ProfileTabs({
               </p>
               <div className="mt-4">
                 {communityPosts.length > 0 ? (
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="columns-1 gap-4 sm:columns-2">
                     {communityPosts.map((post) => (
-                      <PostCard key={post.id} post={post} member={member} />
+                      <div key={post.id} className="mb-4 break-inside-avoid">
+                        <PostCard post={post} member={member} />
+                      </div>
                     ))}
                   </div>
                 ) : canEdit ? (
@@ -145,7 +147,7 @@ export function ProfileTabs({
           </>
         ) : (
           <>
-            <div className="rounded-16 border border-line bg-white p-6">
+            <div className="rounded-16 border border-line bg-white p-4 sm:p-6">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <h2 className="text-lg font-semibold">Sitting experience</h2>
@@ -183,30 +185,30 @@ export function ProfileTabs({
             </div>
 
             {(canEdit || reviews.length > 0) && (
-            <div className="rounded-16 border border-line bg-white p-6">
-              <h2 className="mb-2 text-lg font-semibold">Reviews</h2>
+              <div className="rounded-16 border border-line bg-white p-4 sm:p-6">
+                <h2 className="mb-2 text-lg font-semibold">Reviews</h2>
 
-              {reviews.length > 0 ? (
-                <div className="flex flex-col gap-3">
-                  {reviews.map((review) => (
-                    <SittingReview
-                      key={review.id}
-                      reviewerName={review.reviewer.name}
-                      reviewerImage={review.reviewer.image}
-                      rating={review.rating}
-                      comment={review.comment}
-                      createdAt={review.createdAt}
-                    />
-                  ))}
-                </div>
-              ) : canEdit ? (
-                <EmptyState
-                  title="No reviews yet"
-                  text="Reviews from pet owners will show here after a sit."
-                  className="py-6"
-                />
-              ) : null}
-            </div>
+                {reviews.length > 0 ? (
+                  <div className="flex flex-col gap-3">
+                    {reviews.map((review) => (
+                      <SittingReview
+                        key={review.id}
+                        reviewerName={review.reviewer.name}
+                        reviewerImage={review.reviewer.image}
+                        rating={review.rating}
+                        comment={review.comment}
+                        createdAt={review.createdAt}
+                      />
+                    ))}
+                  </div>
+                ) : canEdit ? (
+                  <EmptyState
+                    title="No reviews yet"
+                    text="Reviews from pet owners will show here after a sit."
+                    className="py-6"
+                  />
+                ) : null}
+              </div>
             )}
           </>
         )}

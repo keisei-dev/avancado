@@ -16,9 +16,6 @@ import { PetPhoto } from "@/components/my-pets/pet-photo";
 import { speciesLabel } from "@/lib/pets/format";
 import type { PetProfile } from "@/lib/pets/types";
 
-// The summary card is narrow, so show at most 3 pets
-const MAX_PETS = 3;
-
 type ProfileUser = {
   id: string;
   name: string;
@@ -89,7 +86,6 @@ export default function ProfileSummaryCard({
           </Badge>
         )}
 
-        {/* Visitors only see this section when there are pets to show */}
         {(canEdit || pets.length > 0) && (
         <section className="mt-3 w-full" aria-labelledby="profile-pets-heading">
           <h2 id="profile-pets-heading" className="mb-2 text-lg font-semibold">
@@ -103,9 +99,8 @@ export default function ProfileSummaryCard({
             />
           ) : (
             <>
-              {/* Same row as the My Pets sidebar. Show up to 3 pets. */}
-              <ul className="flex flex-col gap-2">
-                {pets.slice(0, MAX_PETS).map((pet) => {
+              <ul className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] tablet:mx-0 tablet:flex-col tablet:overflow-visible tablet:px-0 [&::-webkit-scrollbar]:hidden">
+                {pets.map((pet) => {
                   const row = (
                     <>
                       <PetPhoto name={pet.name} imageUrl={pet.imageUrl} />
@@ -121,7 +116,7 @@ export default function ProfileSummaryCard({
                   );
 
                   return (
-                    <li key={pet.id}>
+                    <li key={pet.id} className="w-52 shrink-0 tablet:w-auto">
                       {canEdit ? (
                         // Owner: open the pet's page in My Pets
                         <Link
@@ -145,20 +140,6 @@ export default function ProfileSummaryCard({
                   );
                 })}
               </ul>
-
-              {pets.length > MAX_PETS &&
-                (canEdit ? (
-                  <Link
-                    href="/my-pets"
-                    className={`${buttonClass({ variant: "text" })} mt-1`}
-                  >
-                    View all {pets.length} pets
-                  </Link>
-                ) : (
-                  <p className="mt-2 text-sm text-muted">
-                    {`+ ${pets.length - MAX_PETS} more`}
-                  </p>
-                ))}
             </>
           )}
         </section>
