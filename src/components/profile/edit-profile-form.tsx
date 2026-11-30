@@ -86,7 +86,7 @@ export default function EditProfileForm({
             label="Profile picture"
             value={photo}
             onChange={setPhoto}
-          />
+            aspect={1} />
         </div>
       )}
 

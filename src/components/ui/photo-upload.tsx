@@ -7,16 +7,22 @@
  *
  *   const [photo, setPhoto] = useState<File | null>(null);
  *   <PhotoUpload value={photo} onChange={setPhoto} />
+ *
+ * Optional crop: pass `aspect` and the user frames the photo first.
+ *   <PhotoUpload value={photo} onChange={setPhoto} aspect={1} />  // square
+ * Without `aspect` it works exactly as before (no cropping).
  */
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Camera, X } from "lucide-react";
+import { PhotoCropper } from "./photo-cropper";
 
 export type PhotoUploadProps = {
   value: File | null;
   onChange: (file: File | null) => void;
   label?: string;
   hint?: string;
+  aspect?: number; // crop shape, e.g. 1 = square, 4 / 3. Leave out = no cropping
 };
 
 export function PhotoUpload({
@@ -24,6 +30,7 @@ export function PhotoUpload({
   onChange,
   label = "Add a photo",
   hint = "JPG or PNG",
+  aspect,
 }: PhotoUploadProps) {
   // Make a preview link only when the file changes
   const preview = useMemo(
@@ -31,10 +38,25 @@ export function PhotoUpload({
     [value],
   );
 
+  // A photo the user picked that still needs cropping (only when `aspect` is set)
+  const [picked, setPicked] = useState<File | null>(null);
+
   // Remove or replace the photo. Also deletes the old preview link (saves memory).
   function change(file: File | null) {
     if (preview) URL.revokeObjectURL(preview);
     onChange(file);
+  }
+
+  // Cropping: show the cropper until the user clicks "Use photo" or "Cancel"
+  if (picked && aspect) {
+    return (
+      <PhotoCropper
+        file={picked}
+        aspect={aspect}
+        onDone={(cropped) => { setPicked(null); change(cropped); }}
+        onCancel={() => setPicked(null)}
+      />
+    );
   }
 
   // With a photo: show it with a remove (×) button
@@ -68,7 +90,9 @@ export function PhotoUpload({
         type="file"
         accept="image/*"
         onChange={(event) => {
-          change(event.target.files?.[0] ?? null);
+          const file = event.target.files?.[0] ?? null;
+          if (file && aspect) setPicked(file); // crop first: show the cropper
+          else change(file); // no aspect: same as before
           event.target.value = ""; // lets you pick the same photo again later
         }}
         className="absolute inset-0 cursor-pointer opacity-0"

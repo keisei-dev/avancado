@@ -42,6 +42,7 @@ export default function ProfileSummaryCard({
         aria-hidden="true"
         className="absolute inset-x-0 top-0 h-20 bg-linear-to-br from-olive to-amber"
       />
+  
       <div className="relative">
         <Avatar
           name={user.name}
@@ -87,62 +88,62 @@ export default function ProfileSummaryCard({
         )}
 
         {(canEdit || pets.length > 0) && (
-        <section className="mt-3 w-full" aria-labelledby="profile-pets-heading">
-          <h2 id="profile-pets-heading" className="mb-2 text-lg font-semibold">
-            {canEdit ? "My pets" : `${user.name}'s pets`}
-          </h2>
-          {pets.length === 0 ? (
-            <EmptyState
-              title="No pets added yet"
-              text="Add a pet to show it on your profile."
-              className="py-4"
-            />
-          ) : (
-            <>
-              <ul className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] tablet:mx-0 tablet:flex-col tablet:overflow-visible tablet:px-0 [&::-webkit-scrollbar]:hidden">
-                {pets.map((pet) => {
-                  const row = (
-                    <>
-                      <PetPhoto name={pet.name} imageUrl={pet.imageUrl} />
-                      <span className="min-w-0 flex-1 text-left">
-                        <strong className="block truncate text-sm text-brown">
-                          {pet.name}
-                        </strong>
-                        <small className="block truncate text-xs text-muted">
-                          {pet.breed || speciesLabel(pet.species)}
-                        </small>
-                      </span>
-                    </>
-                  );
+          <section className="mt-3 w-full" aria-labelledby="profile-pets-heading">
+            <h2 id="profile-pets-heading" className="mb-2 text-lg font-semibold">
+              {canEdit ? "My pets" : `${user.name}'s pets`}
+            </h2>
+            {pets.length === 0 ? (
+              <EmptyState
+                title="No pets added yet"
+                text="Add a pet to show it on your profile."
+                className="py-4"
+              />
+            ) : (
+              <>
+                <ul className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] tablet:mx-0 tablet:flex-col tablet:overflow-visible tablet:px-0 [&::-webkit-scrollbar]:hidden">
+                  {pets.map((pet) => {
+                    const row = (
+                      <>
+                        <PetPhoto name={pet.name} imageUrl={pet.imageUrl} />
+                        <span className="min-w-0 flex-1 text-left">
+                          <strong className="block truncate text-sm text-brown">
+                            {pet.name}
+                          </strong>
+                          <small className="block truncate text-xs text-muted">
+                            {pet.breed || speciesLabel(pet.species)}
+                          </small>
+                        </span>
+                      </>
+                    );
 
-                  return (
-                    <li key={pet.id} className="w-52 shrink-0 tablet:w-auto">
-                      {canEdit ? (
-                        // Owner: open the pet's page in My Pets
-                        <Link
-                          href={`/my-pets/${pet.id}`}
-                          className="flex items-center gap-3 rounded-16 border border-line bg-white p-2.5 transition-colors hover:border-olive hover:bg-sage-faint"
-                        >
-                          {row}
-                          <ChevronRight
-                            size={18}
-                            aria-hidden="true"
-                            className="text-muted"
-                          />
-                        </Link>
-                      ) : (
-                        // Visitor: My Pets is private, so no link
-                        <div className="flex items-center gap-3 rounded-16 border border-line bg-white p-2.5">
-                          {row}
-                        </div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </>
-          )}
-        </section>
+                    return (
+                      <li key={pet.id} className="w-52 shrink-0 tablet:w-auto">
+                        {canEdit ? (
+                          // Owner: open the pet's page in My Pets
+                          <Link
+                            href={`/my-pets/${pet.id}`}
+                            className="flex items-center gap-3 rounded-16 border border-line bg-white p-2.5 transition-colors hover:border-olive hover:bg-sage-faint"
+                          >
+                            {row}
+                            <ChevronRight
+                              size={18}
+                              aria-hidden="true"
+                              className="text-muted"
+                            />
+                          </Link>
+                        ) : (
+                          // Visitor: My Pets is private, so no link
+                          <div className="flex items-center gap-3 rounded-16 border border-line bg-white p-2.5">
+                            {row}
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            )}
+          </section>
         )}
 
 
