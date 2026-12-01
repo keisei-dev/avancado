@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, MapPin } from "lucide-react";
 
 type PetPlaceProps = {
@@ -40,10 +41,13 @@ export default function PetPlaceCard({ places }: PetPlaceProps) {
           >
             <span className="relative block aspect-[4/3] bg-sage-soft">
               {place.imageUrl ? (
-                <img
+                <Image
+                  unoptimized
                   src={place.imageUrl}
                   alt=""
-                  className="absolute inset-0 size-full object-cover"
+                  fill
+                  sizes="224px"
+                  className="object-cover"
                 />
               ) : (
                 <span className="absolute inset-0 grid place-items-center text-olive-dark">
@@ -57,7 +61,9 @@ export default function PetPlaceCard({ places }: PetPlaceProps) {
 
             {/* Text */}
             <span className="flex flex-col gap-0.5 px-3.5 pt-3 pb-3.5 text-left">
-              <strong className="truncate text-[15px] text-brown">{place.name}</strong>
+              <strong className="truncate text-[15px] text-brown">
+                {place.name}
+              </strong>
               <span className="mt-1 flex items-center gap-1 text-xs text-muted">
                 <MapPin size={13} aria-hidden="true" className="shrink-0" />
                 <span className="truncate">{place.address}</span>

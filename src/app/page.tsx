@@ -9,13 +9,21 @@ import SitterNeedCard from "@/components/home/sitter-need-card";
 import PetPlaceCard from "@/components/home/pet-place-card";
 import CommunityPostCard from "@/components/home/community-post-card";
 
-
 export const instant = false;
 
 export default async function Home() {
   const member = await getCurrentMember();
-  const { lostPets, sitters, lostCount, openRequests, sitterNeeds, heroPet, neighbourPets, places, communityPosts } =
-    await getHomeData(member?.id ?? null);
+  const {
+    lostPets,
+    sitters,
+    lostCount,
+    openRequests,
+    sitterNeeds,
+    heroPet,
+    neighbourPets,
+    places,
+    communityPosts,
+  } = await getHomeData(member?.id ?? null);
 
   return (
     <main className="grid gap-8 p-6 sm:p-8 xl:grid-cols-[1fr_320px] max-w-[1200px] mx-auto">

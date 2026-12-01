@@ -5,17 +5,22 @@ import Cropper, { type Area } from "react-easy-crop";
 import { buttonClass } from "@/components/ui/button";
 
 type PhotoCropperProps = {
-  file: File;                      // the photo the user picked
-  aspect: number;                  // shape: 1 = square, 4 / 3, 5 / 4…
+  file: File; // the photo the user picked
+  aspect: number; // shape: 1 = square, 4 / 3, 5 / 4…
   onDone: (cropped: File) => void; // gives back a NEW, cropped File
   onCancel: () => void;
 };
 
-export function PhotoCropper({ file, aspect, onDone, onCancel }: PhotoCropperProps) {
+export function PhotoCropper({
+  file,
+  aspect,
+  onDone,
+  onCancel,
+}: PhotoCropperProps) {
   const [src] = useState(() => URL.createObjectURL(file)); // preview link for the picked photo
-  const [crop, setCrop] = useState({ x: 0, y: 0 });        // where the photo is dragged to
-  const [zoom, setZoom] = useState(1);                     // how much it is zoomed
-  const [area, setArea] = useState<Area | null>(null);     // the chosen part, in real pixels
+  const [crop, setCrop] = useState({ x: 0, y: 0 }); // where the photo is dragged to
+  const [zoom, setZoom] = useState(1); // how much it is zoomed
+  const [area, setArea] = useState<Area | null>(null); // the chosen part, in real pixels
 
   async function save() {
     if (!area) return;
@@ -38,14 +43,21 @@ export function PhotoCropper({ file, aspect, onDone, onCancel }: PhotoCropperPro
       </div>
 
       <input
-        type="range" min={1} max={3} step={0.1}
+        type="range"
+        min={1}
+        max={3}
+        step={0.1}
         value={zoom}
         onChange={(event) => setZoom(Number(event.target.value))}
         aria-label="Zoom"
       />
 
       <div className="flex justify-end gap-2">
-        <button type="button" className={buttonClass({ variant: "secondary" })} onClick={onCancel}>
+        <button
+          type="button"
+          className={buttonClass({ variant: "secondary" })}
+          onClick={onCancel}
+        >
           Cancel
         </button>
         <button type="button" className={buttonClass({})} onClick={save}>
@@ -66,8 +78,14 @@ async function cropToFile(src: string, area: Area): Promise<File> {
   canvas.height = area.height;
   canvas.getContext("2d")!.drawImage(
     img,
-    area.x, area.y, area.width, area.height, // which part of the original
-    0, 0, area.width, area.height,           // where to draw it
+    area.x,
+    area.y,
+    area.width,
+    area.height, // which part of the original
+    0,
+    0,
+    area.width,
+    area.height, // where to draw it
   );
 
   const blob = await new Promise<Blob>((resolve) =>

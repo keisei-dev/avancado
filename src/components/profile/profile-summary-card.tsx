@@ -42,7 +42,7 @@ export default function ProfileSummaryCard({
         aria-hidden="true"
         className="absolute inset-x-0 top-0 h-20 bg-linear-to-br from-olive to-amber"
       />
-  
+
       <div className="relative">
         <Avatar
           name={user.name}
@@ -63,8 +63,9 @@ export default function ProfileSummaryCard({
 
       <div className="flex w-full flex-col items-center gap-2">
         <h1 className="font-display text-xl font-bold">{user.name}</h1>
-        {canEdit && user.email &&
-          <p className="text-sm text-muted">{user.email}</p>}
+        {canEdit && user.email && (
+          <p className="text-sm text-muted">{user.email}</p>
+        )}
         {user.areaName && (
           <p className="text-sm text-muted">
             <MapPin size={16} className="inline-block" aria-hidden="true" />
@@ -88,8 +89,14 @@ export default function ProfileSummaryCard({
         )}
 
         {(canEdit || pets.length > 0) && (
-          <section className="mt-3 w-full" aria-labelledby="profile-pets-heading">
-            <h2 id="profile-pets-heading" className="mb-2 text-lg font-semibold">
+          <section
+            className="mt-3 w-full"
+            aria-labelledby="profile-pets-heading"
+          >
+            <h2
+              id="profile-pets-heading"
+              className="mb-2 text-lg font-semibold"
+            >
               {canEdit ? "My pets" : `${user.name}'s pets`}
             </h2>
             {pets.length === 0 ? (
@@ -145,7 +152,6 @@ export default function ProfileSummaryCard({
             )}
           </section>
         )}
-
 
         {canEdit && (
           <div className="mt-3 flex w-full flex-col gap-2">

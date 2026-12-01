@@ -1,18 +1,5 @@
 "use client";
 
-// UI library (P3): PhotoUpload
-/**
- * Pick a photo, show a preview, remove it. Image types only.
- * Used by post composer, pet form, reviews, verification.
- *
- *   const [photo, setPhoto] = useState<File | null>(null);
- *   <PhotoUpload value={photo} onChange={setPhoto} />
- *
- * Optional crop: pass `aspect` and the user frames the photo first.
- *   <PhotoUpload value={photo} onChange={setPhoto} aspect={1} />  // square
- * Without `aspect` it works exactly as before (no cropping).
- */
-
 import { useMemo, useState } from "react";
 import { Camera, X } from "lucide-react";
 import { PhotoCropper } from "./photo-cropper";
@@ -53,7 +40,10 @@ export function PhotoUpload({
       <PhotoCropper
         file={picked}
         aspect={aspect}
-        onDone={(cropped) => { setPicked(null); change(cropped); }}
+        onDone={(cropped) => {
+          setPicked(null);
+          change(cropped);
+        }}
         onCancel={() => setPicked(null)}
       />
     );
@@ -63,6 +53,8 @@ export function PhotoUpload({
   if (preview) {
     return (
       <div className="relative overflow-hidden rounded-16 border border-line">
+        {/* Keep <img>: the preview is a blob: link from the browser, next/image can't resize it */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={preview}
           alt="Selected photo"
@@ -91,7 +83,8 @@ export function PhotoUpload({
         accept="image/*"
         onChange={(event) => {
           const file = event.target.files?.[0] ?? null;
-          if (file && aspect) setPicked(file); // crop first: show the cropper
+          if (file && aspect)
+            setPicked(file); // crop first: show the cropper
           else change(file); // no aspect: same as before
           event.target.value = ""; // lets you pick the same photo again later
         }}

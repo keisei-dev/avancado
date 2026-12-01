@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 type LostPetCardProps = {
   lostPets: {
@@ -16,7 +17,10 @@ export default function LostPetCard({ lostPets }: LostPetCardProps) {
     <section className="rounded-20 border border-line bg-white p-4">
       <header className="mb-3 flex items-center justify-between">
         <h2 className="text-sm font-bold">Lost pets nearby</h2>
-        <Link href="/community" className="text-xs font-semibold text-olive-dark hover:text-olive">
+        <Link
+          href="/community"
+          className="text-xs font-semibold text-olive-dark hover:text-olive"
+        >
           See all
         </Link>
       </header>
@@ -27,9 +31,12 @@ export default function LostPetCard({ lostPets }: LostPetCardProps) {
           href={`/community/${post.id}`}
           className="flex items-center gap-3 border-t border-line py-3"
         >
-          <img
+          <Image
+            unoptimized
             src={post.imageUrl}
             alt=""
+            width={44}
+            height={44}
             className="size-11 rounded-full object-cover outline-2 outline-offset-2 outline-coral"
           />
           <span className="min-w-0 flex-1">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, Cat, Dog, MapPin } from "lucide-react";
 
 type SitterNeedCardProps = {
@@ -51,10 +52,13 @@ export default function SitterNeedCard({ sitterNeeds }: SitterNeedCardProps) {
           >
             <span className="relative block aspect-[4/3] bg-sage-soft">
               {request.pet.imageUrl ? (
-                <img
+                <Image
+                  unoptimized
                   src={request.pet.imageUrl}
                   alt=""
-                  className="absolute inset-0 size-full object-cover"
+                  fill
+                  sizes="224px"
+                  className="object-cover"
                 />
               ) : (
                 <span className="absolute inset-0 grid place-items-center text-olive-dark">
@@ -72,8 +76,12 @@ export default function SitterNeedCard({ sitterNeeds }: SitterNeedCardProps) {
 
             {/* Text */}
             <span className="flex flex-col gap-0.5 px-3.5 pt-3 pb-3.5 text-left">
-              <strong className="text-[15px] text-brown">{request.pet.name}</strong>
-              <span className="truncate text-[13px] text-brown-2">{request.title}</span>
+              <strong className="text-[15px] text-brown">
+                {request.pet.name}
+              </strong>
+              <span className="truncate text-[13px] text-brown-2">
+                {request.title}
+              </span>
               <span className="mt-1 flex items-center gap-1 text-xs text-muted">
                 <MapPin size={13} aria-hidden="true" />
                 {request.areaName}

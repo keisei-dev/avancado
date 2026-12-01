@@ -10,8 +10,6 @@ type VerificationPanelProps = {
   rejectionReason?: string | null;
 };
 
-
-
 const CONTENT = {
   unverified: {
     title: "Verify your account",
@@ -59,7 +57,6 @@ const CONTENT = {
   },
 } as const;
 
-
 export default function VerificationPanel({
   status = "unverified",
   rejectionReason = null,
@@ -67,23 +64,23 @@ export default function VerificationPanel({
   const content = CONTENT[status];
   const Icon = content.icon;
 
-
   return (
-    // Phone: stacked (icon + text, then a full-width button). sm and up: one row, same as before.
     <div
       className={`flex flex-col gap-3 rounded-16 bg-white border p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5 ${content.border}`}
     >
-      {/* Icon + text side by side on every screen */}
       <div className="flex flex-1 items-start gap-3 sm:items-center sm:gap-4">
-        {/* Status icon: a bit smaller on phones */}
-        <div className={`grid size-10 shrink-0 place-items-center rounded-12 sm:size-12 ${content.iconBox}`}>
+        <div
+          className={`grid size-10 shrink-0 place-items-center rounded-12 sm:size-12 ${content.iconBox}`}
+        >
           <Icon size={20} aria-hidden="true" />
         </div>
 
         {/* Text */}
         <div className="flex flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-base font-semibold sm:text-lg">{content.title}</h2>
+            <h2 className="text-base font-semibold sm:text-lg">
+              {content.title}
+            </h2>
             <Badge tone={content.tone}>{content.label}</Badge>
           </div>
           <p className="text-sm text-muted">{content.description}</p>
@@ -96,7 +93,6 @@ export default function VerificationPanel({
         </div>
       </div>
 
-      {/* Full width on phones, normal size from sm up */}
       {content.button && (
         <Link
           href="/profile/me/verification"
@@ -105,7 +101,6 @@ export default function VerificationPanel({
           {content.button}
         </Link>
       )}
-      {/* Phones: hidden, the "Under review" badge already says it */}
       {status === "pending" && (
         <span
           aria-disabled="true"

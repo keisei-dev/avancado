@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, PawPrint } from "lucide-react";
 
 type CommunityPostCardProps = {
@@ -14,7 +15,9 @@ type CommunityPostCardProps = {
   }[];
 };
 
-export default function CommunityPostCard({ communityPosts }: CommunityPostCardProps) {
+export default function CommunityPostCard({
+  communityPosts,
+}: CommunityPostCardProps) {
   if (communityPosts.length === 0) return null;
 
   return (
@@ -45,10 +48,13 @@ export default function CommunityPostCard({ communityPosts }: CommunityPostCardP
               href={`/community/${post.id}`}
               className="group relative aspect-square w-56 shrink-0 overflow-hidden rounded-20 bg-sage-soft"
             >
-              <img
+              <Image
+                unoptimized
                 src={post.imageUrl}
                 alt=""
-                className="absolute inset-0 size-full object-cover transition duration-500 group-hover:scale-105"
+                fill
+                sizes="224px"
+                className="object-cover transition duration-500 group-hover:scale-105"
               />
 
               <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/60 to-transparent" />

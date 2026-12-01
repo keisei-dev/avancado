@@ -10,7 +10,6 @@ export const instant = false;
 export default async function ProfilePage() {
   const member = await getCurrentMember();
 
-
   if (!member) {
     redirect("/login");
   }
@@ -22,7 +21,10 @@ export default async function ProfilePage() {
     ({ likes, ...post }) => ({ ...post, liked: likes.length > 0 }),
   );
 
-  const verification = await getVerificationStatus(member.id, member.isVerified);
+  const verification = await getVerificationStatus(
+    member.id,
+    member.isVerified,
+  );
 
   return (
     <main className="mx-auto grid w-full grid-cols-1 gap-8 p-4 max-w-[1200px] sm:p-8 lg:grid-cols-[320px_1fr]">

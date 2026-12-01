@@ -4,10 +4,14 @@ import { getCurrentMember } from "@/lib/auth/member";
 import { ProfileTabs } from "@/components/profile/profile-tabs";
 import type { CommunityPostView } from "@/components/community/post-card";
 import { getProfileData } from "@/lib/profile/get-profile-data";
-import {BackButton} from "@/components/profile/back-button";
+import { BackButton } from "@/components/profile/back-button";
 
 export const instant = false;
-export default async function PublicProfilePage({ params }: { params: Promise<{ userId: string }> }) {
+export default async function PublicProfilePage({
+  params,
+}: {
+  params: Promise<{ userId: string }>;
+}) {
   const { userId } = await params;
   const member = await getCurrentMember();
   if (!member) redirect("/login");
@@ -30,7 +34,6 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
       </div>
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[320px_1fr]">
         <div className="">
-
           <ProfileSummaryCard
             user={publicUser}
             canEdit={false}
