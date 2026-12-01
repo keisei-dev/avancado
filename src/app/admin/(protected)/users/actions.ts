@@ -9,7 +9,6 @@ import {
   createSignedIdDocumentUrl,
   deleteAuthUser,
   deleteIdDocument,
-  hasServiceRoleClient,
 } from "@/lib/supabase/admin";
 
 const UUID_PATTERN =
@@ -197,11 +196,6 @@ async function reviewVerification(
   if (row.status !== VerificationStatus.PENDING) {
     return { error: "This request was already reviewed in another tab." };
   }
-  if (row.documentPath && !hasServiceRoleClient()) {
-    return {
-      error: "The ID file could not be removed right now. Try again later.",
-    };
-  }
 
   const approved = decision === "approve";
   try {
@@ -215,6 +209,7 @@ async function reviewVerification(
           reviewedById: admin.id,
           reviewedAt: new Date(),
           rejectionReason: approved ? null : "Rejected by admin",
+          documentPath: null,
         },
       });
       if (updated.count === 0) {
@@ -245,15 +240,8 @@ async function reviewVerification(
   if (row.documentPath) {
     const removed = await deleteIdDocument(row.documentPath);
     if (!removed) {
-      return {
-        error:
-          "The review was saved, but the ID file could not be deleted. Try again.",
-      };
+      console.error("ID file could not be deleted after review.");
     }
-    await prisma.idVerification.update({
-      where: { id: row.id },
-      data: { documentPath: null },
-    });
   }
 
   revalidatePath(USERS_PATH);

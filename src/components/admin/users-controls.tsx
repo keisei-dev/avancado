@@ -157,11 +157,13 @@ export function ReviewDocumentButton({
   email,
   documentLabel,
   verificationId,
+  disabled,
 }: {
   name: string;
   email: string;
   documentLabel: string;
   verificationId: string;
+  disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
@@ -199,6 +201,13 @@ export function ReviewDocumentButton({
         eyebrow="Identity document"
         title={name}
         lead={email}
+        footer={
+          <VerificationDecisionButtons
+            verificationId={verificationId}
+            disabled={disabled}
+            onSettled={() => setOpen(false)}
+          />
+        }
       >
         <div className="grid gap-3">
           <div className="flex items-center gap-3 rounded-12 bg-ivory p-3">
@@ -242,9 +251,11 @@ export function ReviewDocumentButton({
 export function VerificationDecisionButtons({
   verificationId,
   disabled,
+  onSettled,
 }: {
   verificationId: string;
   disabled?: boolean;
+  onSettled?: () => void;
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -265,6 +276,7 @@ export function VerificationDecisionButtons({
         setError(result.error);
         return;
       }
+      onSettled?.();
       router.refresh();
     } catch {
       setError("This request could not be updated. Try again.");

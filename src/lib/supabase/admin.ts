@@ -40,6 +40,44 @@ export async function createSignedIdDocumentUrl(
   return data.signedUrl;
 }
 
+async function ensureIdDocumentsBucket(
+  supabase: SupabaseClient,
+): Promise<boolean> {
+  const { data } = await supabase.storage.getBucket(ID_DOCUMENTS_BUCKET);
+  if (data) return true;
+  const { error } = await supabase.storage.createBucket(ID_DOCUMENTS_BUCKET, {
+    public: false,
+    fileSizeLimit: 5 * 1024 * 1024,
+    allowedMimeTypes: ["image/jpeg", "image/jpg", "image/png"],
+  });
+  return !error || /already exists/i.test(error.message);
+}
+
+/**
+ * Stores a private ID photo. Path format: {userId}/{uuid}.jpg|png
+ * Uses the service-role client so the bucket can stay private.
+ */
+export async function uploadIdDocument(
+  userId: string,
+  body: Uint8Array,
+  contentType: string,
+): Promise<string | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(userId)) return null;
+  const ext = contentType === "image/png" ? "png" : "jpg";
+  const path = `${userId}/${crypto.randomUUID()}.${ext}`;
+  const supabase = serviceRoleClient();
+  if (!supabase) return null;
+  const ready = await ensureIdDocumentsBucket(supabase);
+  if (!ready) return null;
+  const { error } = await supabase.storage.from(ID_DOCUMENTS_BUCKET).upload(
+    path,
+    body,
+    { contentType, upsert: false },
+  );
+  if (error) return null;
+  return path;
+}
+
 /** Removes a private ID file. A missing object is treated as already gone. */
 export async function deleteIdDocument(path: string): Promise<boolean> {
   const trimmed = path.trim();

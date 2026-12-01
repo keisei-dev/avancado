@@ -160,6 +160,7 @@ function PendingUserRow({
           email={user.email}
           documentLabel={label}
           verificationId={pending.id}
+          disabled={isSelf}
         />
         <VerificationDecisionButtons
           verificationId={pending.id}
