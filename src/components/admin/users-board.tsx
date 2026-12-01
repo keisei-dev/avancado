@@ -24,7 +24,7 @@ import {
 } from "@/components/admin/users-controls";
 import { Avatar } from "@/components/ui/avatar";
 import { EmptyState } from "@/components/ui/empty-state";
-import { SearchField } from "@/components/ui/search-field";
+import { AdminSearchField } from "@/components/admin/admin-search-field";
 import {
   documentTypeLabel,
   formatJoinedDate,
@@ -222,25 +222,18 @@ export function UsersBoard({
       ) : null}
 
       <div className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-2.5">
-        <form
-          action="/admin/users"
-          method="get"
-          className="min-w-[200px] max-w-[280px] flex-[1_1_240px]"
-        >
-          {filter !== "all" ? (
-            <input type="hidden" name="filter" value={filter} />
-          ) : null}
-          {list.perPage !== 5 ? (
-            <input type="hidden" name="perPage" value={list.perPage} />
-          ) : null}
-          <SearchField
-            name="q"
+        <div className="min-w-[200px] max-w-[280px] flex-[1_1_240px]">
+          <AdminSearchField
+            pathname="/admin/users"
             label="Search by name or email"
             placeholder="Search by name or email"
             defaultValue={q}
-            size="sm"
+            keptParams={{
+              filter: filter !== "all" ? filter : undefined,
+              perPage: list.perPage !== 5 ? String(list.perPage) : undefined,
+            }}
           />
-        </form>
+        </div>
         <div className="flex min-w-0 flex-[2_1_420px] flex-wrap gap-1.5">
           {FILTERS.map((item) => {
             const selected = filter === item.id;
