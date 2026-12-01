@@ -13,7 +13,7 @@ const METRIC_ICONS = {
   newMembers: User,
   reportedPosts: MessageCircle,
   reportedSitterEvents: Flag,
-  petFriendlyPlaces: MapPin,
+  reportedPlaces: MapPin,
   waitingVerification: ShieldCheck,
 } as const;
 

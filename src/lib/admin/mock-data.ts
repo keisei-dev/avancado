@@ -3,7 +3,7 @@ export type DashboardMetricKey =
   | "newMembers"
   | "reportedPosts"
   | "reportedSitterEvents"
-  | "petFriendlyPlaces"
+  | "reportedPlaces"
   | "waitingVerification";
 
 export type DashboardMetric = {
