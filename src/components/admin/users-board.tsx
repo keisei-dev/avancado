@@ -13,15 +13,14 @@ import {
 } from "lucide-react";
 import { AccountStatus } from "@/generated/prisma/client";
 import {
-  approveVerification,
   hideUser,
-  rejectVerification,
   restoreUser,
 } from "@/app/admin/(protected)/users/actions";
 import {
   DeleteUserButton,
   ReviewDocumentButton,
   UsersPerPageSelect,
+  VerificationDecisionButtons,
 } from "@/components/admin/users-controls";
 import { Avatar } from "@/components/ui/avatar";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -160,26 +159,13 @@ function PendingUserRow({
           name={name}
           email={user.email}
           documentLabel={label}
-          documentPath={pending.documentPath}
+          verificationId={pending.id}
+          disabled={isSelf}
         />
-        <form action={rejectVerification}>
-          <input type="hidden" name="verificationId" value={pending.id} />
-          <ActionButton
-            disabled={isSelf}
-            className="border-line bg-white text-brown-2"
-          >
-            Reject
-          </ActionButton>
-        </form>
-        <form action={approveVerification}>
-          <input type="hidden" name="verificationId" value={pending.id} />
-          <ActionButton
-            disabled={isSelf}
-            className="border-olive bg-olive text-white hover:bg-olive-hover"
-          >
-            Approve
-          </ActionButton>
-        </form>
+        <VerificationDecisionButtons
+          verificationId={pending.id}
+          disabled={isSelf}
+        />
       </div>
     </div>
   );
@@ -214,7 +200,7 @@ export function UsersBoard({
               </h2>
               <p className="mt-0.5 text-[13px] text-muted">
                 {pendingCount === 1
-                  ? "1 identity request need admin review"
+                  ? "1 identity request needs admin review"
                   : `${pendingCount} identity requests need admin review`}
               </p>
             </div>

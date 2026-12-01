@@ -40,6 +40,7 @@ export default function VerificationForm({
     }
 
     async function saveAndClose(previous: SaveState, form: FormData) {
+        if (photo) form.set("idPhoto", photo);
         const result = await verifyIdentity(previous, form);
         if (result.saved) close();
         return result;
