@@ -5,6 +5,10 @@ import { getCurrentMember } from "@/lib/auth/member";
 import { prisma } from "@/lib/prisma/client";
 import { createClient } from "@/lib/supabase/server";
 import { getVerificationStatus } from "@/lib/profile/get-verification-status";
+import {
+  deleteIdDocument,
+  uploadIdDocument,
+} from "@/lib/supabase/admin";
 
 export type SaveState = { error: string; saved: boolean };
 
@@ -76,15 +80,48 @@ export async function verifyIdentity(
     return { error: "Your account is already verified.", saved: false };
   }
 
-  await prisma.idVerification.create({
-    data: {
-      userId: member.id,
-      documentType: documentType as "BCID" | "PASSPORT" | "OTHER",
-      status: "PENDING",
-    },
-  });
+  const photo = form.get("idPhoto");
+  if (!(photo instanceof File) || photo.size === 0) {
+    return { error: "Please upload a photo of your ID.", saved: false };
+  }
+  if (photo.size > 5 * 1024 * 1024) {
+    return { error: "Please use a JPG or PNG under 5 MB.", saved: false };
+  }
+  if (photo.type !== "image/jpeg" && photo.type !== "image/png") {
+    return { error: "Please upload a JPG or PNG photo.", saved: false };
+  }
+
+  const documentPath = await uploadIdDocument(
+    member.id,
+    new Uint8Array(await photo.arrayBuffer()),
+    photo.type,
+  );
+  if (!documentPath) {
+    return {
+      error: "The ID photo could not be saved. Try again.",
+      saved: false,
+    };
+  }
+
+  try {
+    await prisma.idVerification.create({
+      data: {
+        userId: member.id,
+        documentType: documentType as "BCID" | "PASSPORT" | "OTHER",
+        status: "PENDING",
+        documentPath,
+      },
+    });
+  } catch {
+    await deleteIdDocument(documentPath);
+    return {
+      error: "Your ID could not be submitted. Try again.",
+      saved: false,
+    };
+  }
 
   revalidatePath("/profile/me");
+  revalidatePath("/admin/users");
   return { error: "", saved: true };
 }
 

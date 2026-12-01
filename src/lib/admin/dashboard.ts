@@ -78,10 +78,10 @@ function emptyStats(periodLabel: string): DashboardStats {
         hint: `0 requests · ${periodLabel}`,
       },
       {
-        key: "petFriendlyPlaces",
-        label: "Pet-friendly places",
+        key: "reportedPlaces",
+        label: "Reported places",
         value: 0,
-        hint: `Current total · 0 reports · ${periodLabel}`,
+        hint: `0 places · ${periodLabel}`,
       },
       {
         key: "waitingVerification",
@@ -313,10 +313,10 @@ export async function getDashboardData(query: DashboardQuery): Promise<{
         hint: `${sitterRequests} requests · ${periodLabel}`,
       },
       {
-        key: "petFriendlyPlaces",
-        label: "Pet-friendly places",
-        value: petFriendlyPlaces,
-        hint: `Current total · ${placeReports} reports · ${periodLabel}`,
+        key: "reportedPlaces",
+        label: "Reported places",
+        value: placeReports,
+        hint: `${petFriendlyPlaces} places · ${periodLabel}`,
       },
       {
         key: "waitingVerification",

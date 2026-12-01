@@ -5,7 +5,11 @@ import { AccountStatus, VerificationStatus } from "@/generated/prisma/client";
 import { requireAdmin } from "@/lib/auth/admin";
 import { DeleteUserError, hardDeleteUser } from "@/lib/admin/delete-user";
 import { prisma } from "@/lib/prisma/client";
-import { deleteAuthUser } from "@/lib/supabase/admin";
+import {
+  createSignedIdDocumentUrl,
+  deleteAuthUser,
+  deleteIdDocument,
+} from "@/lib/supabase/admin";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -113,70 +117,147 @@ export async function deleteUser(
   return { error: null };
 }
 
-export async function approveVerification(formData: FormData) {
-  const admin = await requireAdmin();
-  const verificationId = readId(formData, "verificationId");
-  if (!verificationId) {
-    return;
+export type VerificationActionResult = {
+  error: string | null;
+  url?: string | null;
+};
+
+export async function getIdDocumentUrl(
+  verificationId: string,
+): Promise<VerificationActionResult> {
+  await requireAdmin();
+  if (!UUID_PATTERN.test(verificationId)) {
+    return { error: "This request is no longer available.", url: null };
   }
 
   const row = await prisma.idVerification.findUnique({
     where: { id: verificationId },
-    select: { id: true, userId: true, status: true },
+    select: {
+      status: true,
+      documentPath: true,
+      user: { select: { id: true } },
+    },
   });
-  if (!row || row.status !== VerificationStatus.PENDING) {
-    return;
+  if (!row) {
+    return { error: "This request is no longer available.", url: null };
+  }
+  if (!row.user) {
+    return { error: "This member is no longer on Avancado.", url: null };
+  }
+  if (row.status !== VerificationStatus.PENDING) {
+    return {
+      error: "This request was already reviewed in another tab.",
+      url: null,
+    };
+  }
+  if (!row.documentPath) {
+    return {
+      error: "No ID file is stored for this request.",
+      url: null,
+    };
   }
 
-  await prisma.$transaction([
-    prisma.idVerification.update({
-      where: { id: row.id },
-      data: {
-        status: VerificationStatus.APPROVED,
-        reviewedById: admin.id,
-        reviewedAt: new Date(),
-        rejectionReason: null,
-      },
-    }),
-    prisma.user.update({
-      where: { id: row.userId },
-      data: { isVerified: true },
-    }),
-  ]);
-  await logAdminAction(admin.id, "APPROVE_VERIFICATION", row.userId);
-  revalidatePath(USERS_PATH);
+  const url = await createSignedIdDocumentUrl(row.documentPath, 60);
+  if (!url) {
+    return {
+      error: "The ID file is missing or could not be loaded.",
+      url: null,
+    };
+  }
+  return { error: null, url };
 }
 
-export async function rejectVerification(formData: FormData) {
+async function reviewVerification(
+  formData: FormData,
+  decision: "approve" | "reject",
+): Promise<VerificationActionResult> {
   const admin = await requireAdmin();
   const verificationId = readId(formData, "verificationId");
   if (!verificationId) {
-    return;
+    return { error: "This request is no longer available." };
   }
 
   const row = await prisma.idVerification.findUnique({
     where: { id: verificationId },
-    select: { id: true, userId: true, status: true },
+    select: {
+      id: true,
+      userId: true,
+      status: true,
+      documentPath: true,
+      user: { select: { id: true } },
+    },
   });
-  if (!row || row.status !== VerificationStatus.PENDING) {
-    return;
+  if (!row) {
+    return { error: "This request is no longer available." };
+  }
+  if (!row.user) {
+    return { error: "This member is no longer on Avancado." };
+  }
+  if (row.status !== VerificationStatus.PENDING) {
+    return { error: "This request was already reviewed in another tab." };
   }
 
-  await prisma.$transaction([
-    prisma.idVerification.update({
-      where: { id: row.id },
-      data: {
-        status: VerificationStatus.REJECTED,
-        reviewedById: admin.id,
-        reviewedAt: new Date(),
-        rejectionReason: "Rejected by admin",
-      },
-    }),
-    prisma.user.update({
-      where: { id: row.userId },
-      data: { isVerified: false },
-    }),
-  ]);
-  await logAdminAction(admin.id, "REJECT_VERIFICATION", row.userId);
+  const approved = decision === "approve";
+  try {
+    await prisma.$transaction(async (tx) => {
+      const updated = await tx.idVerification.updateMany({
+        where: { id: row.id, status: VerificationStatus.PENDING },
+        data: {
+          status: approved
+            ? VerificationStatus.APPROVED
+            : VerificationStatus.REJECTED,
+          reviewedById: admin.id,
+          reviewedAt: new Date(),
+          rejectionReason: approved ? null : "Rejected by admin",
+          documentPath: null,
+        },
+      });
+      if (updated.count === 0) {
+        throw new Error("already-reviewed");
+      }
+      await tx.user.update({
+        where: { id: row.userId },
+        data: { isVerified: approved },
+      });
+      await tx.adminActionLog.create({
+        data: {
+          adminId: admin.id,
+          action: approved ? "APPROVE_VERIFICATION" : "REJECT_VERIFICATION",
+          targetType: "USER",
+          targetId: row.userId,
+        },
+      });
+    });
+  } catch (error) {
+    if (error instanceof Error && error.message === "already-reviewed") {
+      return { error: "This request was already reviewed in another tab." };
+    }
+    return {
+      error: "This member is no longer on Avancado, or the request could not be updated.",
+    };
+  }
+
+  if (row.documentPath) {
+    const removed = await deleteIdDocument(row.documentPath);
+    if (!removed) {
+      console.error("ID file could not be deleted after review.");
+    }
+  }
+
   revalidatePath(USERS_PATH);
+  revalidatePath("/admin");
+  revalidatePath("/profile/me");
+  return { error: null };
+}
+
+export async function approveVerification(
+  formData: FormData,
+): Promise<VerificationActionResult> {
+  return reviewVerification(formData, "approve");
+}
+
+export async function rejectVerification(
+  formData: FormData,
+): Promise<VerificationActionResult> {
+  return reviewVerification(formData, "reject");
 }

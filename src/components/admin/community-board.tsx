@@ -22,7 +22,7 @@ import {
 import { AdminRangePills } from "@/components/admin/range-pills";
 import { UsersPerPageSelect } from "@/components/admin/users-controls";
 import { EmptyState } from "@/components/ui/empty-state";
-import { SearchField } from "@/components/ui/search-field";
+import { AdminSearchField } from "@/components/admin/admin-search-field";
 import {
   communityListHref,
   type AdminCommunityFilter,
@@ -158,34 +158,27 @@ export function CommunityBoard({
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-2.5">
-        <form
-          action="/admin/community"
-          method="get"
-          className="min-w-[240px] max-w-[360px] flex-[1_1_280px]"
-        >
-          {filter !== "all" ? (
-            <input type="hidden" name="filter" value={filter} />
-          ) : null}
-          {range !== "all" ? (
-            <input type="hidden" name="range" value={range} />
-          ) : null}
-          {range === "custom" && rangeFrom && rangeTo ? (
-            <>
-              <input type="hidden" name="from" value={rangeFrom} />
-              <input type="hidden" name="to" value={rangeTo} />
-            </>
-          ) : null}
-          {list.perPage !== 5 ? (
-            <input type="hidden" name="perPage" value={list.perPage} />
-          ) : null}
-          <SearchField
-            name="q"
+        <div className="min-w-[240px] max-w-[360px] flex-[1_1_280px]">
+          <AdminSearchField
+            pathname="/admin/community"
             label="Search by author, pet, caption or place"
             placeholder="Search by author, pet, caption or place"
             defaultValue={q}
-            size="sm"
+            keptParams={{
+              filter: filter !== "all" ? filter : undefined,
+              range: range !== "all" ? range : undefined,
+              from:
+                range === "custom" && rangeFrom && rangeTo
+                  ? rangeFrom
+                  : undefined,
+              to:
+                range === "custom" && rangeFrom && rangeTo
+                  ? rangeTo
+                  : undefined,
+              perPage: list.perPage !== 5 ? String(list.perPage) : undefined,
+            }}
           />
-        </form>
+        </div>
         <div className="flex min-w-0 flex-[2_1_420px] flex-wrap gap-1.5">
           {FILTERS.map((item) => {
             const selected = filter === item.id;
