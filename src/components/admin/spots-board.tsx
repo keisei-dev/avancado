@@ -25,7 +25,6 @@ import { categoryLabel } from "@/components/map/categories";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
-import { useDebouncedSearch } from "@/components/admin/admin-search-field";
 import { SearchField } from "@/components/ui/search-field";
 import { Toast } from "@/components/ui/toast";
 import { splitPlaceReason } from "@/lib/report/place-reasons";
@@ -81,7 +80,6 @@ export function SpotsBoard({
 }) {
   const [category, setCategory] = useState("all");
   const [query, setQuery] = useState("");
-  const debouncedQuery = useDebouncedSearch(query);
   const [selectedId, setSelectedId] = useState(places[0]?.id);
   const [editing, setEditing] = useState<{
     spot: AdminSpot | null;
@@ -106,14 +104,14 @@ export function SpotsBoard({
     : "all";
 
   const filtered = useMemo(() => {
-    const q = debouncedQuery.trim().toLowerCase();
+    const q = query.trim().toLowerCase();
     return places.filter((spot) => {
       if (activeCategory !== "all" && spot.category.slug !== activeCategory) {
         return false;
       }
       return !q || `${spot.name} ${spot.address}`.toLowerCase().includes(q);
     });
-  }, [places, activeCategory, debouncedQuery]);
+  }, [places, activeCategory, query]);
 
   const selected = filtered.find((s) => s.id === selectedId) ?? filtered[0];
   const placeById = new Map(places.map((p) => [p.id, p]));

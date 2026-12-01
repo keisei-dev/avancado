@@ -1,10 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useTransition, useState } from "react";
 import { SearchField } from "@/components/ui/search-field";
-
-const DEBOUNCE_MS = 300;
 
 export function adminSearchHref(
   pathname: string,
@@ -20,20 +18,6 @@ export function adminSearchHref(
   if (trimmed) params.set("q", trimmed);
   const query = params.toString();
   return query ? `${pathname}?${query}` : pathname;
-}
-
-/** Empty text applies at once. Other typing waits DEBOUNCE_MS. */
-export function useDebouncedSearch(value: string, delay = DEBOUNCE_MS): string {
-  const [debounced, setDebounced] = useState(value);
-
-  useEffect(() => {
-    const wait = value.trim() === "" ? 0 : delay;
-    const timer = window.setTimeout(() => setDebounced(value), wait);
-    return () => window.clearTimeout(timer);
-  }, [value, delay]);
-
-  if (value.trim() === "") return "";
-  return debounced;
 }
 
 export function AdminSearchField({
@@ -52,27 +36,15 @@ export function AdminSearchField({
   className?: string;
 }) {
   const router = useRouter();
+  const [, startTransition] = useTransition();
   const [value, setValue] = useState(defaultValue);
-  const timer = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (timer.current) window.clearTimeout(timer.current);
-    };
-  }, []);
 
   function go(next: string) {
-    router.push(adminSearchHref(pathname, keptParams, next));
-  }
-
-  function onValueChange(next: string) {
-    setValue(next);
-    if (timer.current) window.clearTimeout(timer.current);
-    if (next.trim() === "") {
-      go("");
-      return;
-    }
-    timer.current = window.setTimeout(() => go(next), DEBOUNCE_MS);
+    startTransition(() => {
+      router.replace(adminSearchHref(pathname, keptParams, next), {
+        scroll: false,
+      });
+    });
   }
 
   return (
@@ -80,14 +52,14 @@ export function AdminSearchField({
       label={label}
       placeholder={placeholder}
       value={value}
-      onValueChange={onValueChange}
+      onValueChange={(next) => {
+        setValue(next);
+        go(next);
+      }}
       size="sm"
       className={className}
       onKeyDown={(event) => {
-        if (event.key !== "Enter") return;
-        event.preventDefault();
-        if (timer.current) window.clearTimeout(timer.current);
-        go(value);
+        if (event.key === "Enter") event.preventDefault();
       }}
     />
   );
