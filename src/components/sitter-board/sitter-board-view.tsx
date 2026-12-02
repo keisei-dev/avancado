@@ -21,6 +21,7 @@ import {
   type SitterStatsMap,
 } from '@/components/sitter-board/request-card';
 import { Toast } from '@/components/ui/toast';
+import { requestPets } from '@/lib/sitter-board/pets';
 
 export type SitterBoardTab = 'all' | 'mine' | 'applied';
 
@@ -130,7 +131,8 @@ export function SitterBoardView({ tab: initialTab }: { tab: SitterBoardTab }) {
         return false;
       }
       if (!q) return true;
-      return [req.title, req.areaName, req.pet?.name, req.pet?.breed]
+      const pets = req.pet ? requestPets(req.pet, req.pets) : [];
+      return [req.title, req.areaName, ...pets.flatMap((pet) => [pet.name, pet.breed])]
         .filter(Boolean)
         .some((text) => text!.toLowerCase().includes(q));
     });
