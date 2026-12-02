@@ -130,7 +130,8 @@ export async function archivePet(petId: string): Promise<PetActionResult> {
   try {
     const activeRequests = await prisma.sitterRequest.count({
       where: {
-        petId,
+        // Main pet or one of the other pets in the request
+        OR: [{ petId }, { pets: { some: { petId } } }],
         pet: { ownerId: member.id },
         status: { in: ["OPEN", "MATCHED"] },
       },
