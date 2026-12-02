@@ -218,6 +218,7 @@ model Pet {
   emergencyContacts EmergencyContact[]
 
   sitterRequests SitterRequest[]
+  requestPets    SitterRequestPet[]
 }
 
 model PetVaccine {
@@ -325,6 +326,18 @@ model SitterRequest {
 
   reports       Report[]
   conversations Conversation[]
+  pets          SitterRequestPet[] // All pets in the request (1 to 3). petId is the main one.
+}
+
+model SitterRequestPet {
+  requestId String @db.Uuid
+  petId     String @db.Uuid
+
+  request SitterRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  pet     Pet           @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  @@id([requestId, petId])
+  @@index([petId])
 }
 
 model SitterApply {

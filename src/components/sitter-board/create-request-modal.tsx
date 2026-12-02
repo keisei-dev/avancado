@@ -5,6 +5,7 @@ import Image from "next/image";
 import { ArrowRight, Check } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
+import { MAX_PETS } from "@/lib/sitter-board/pets";
 
 export type PetOption = {
   id: string;
@@ -70,7 +71,8 @@ export function CreateSitterRequestModal({
   onViewMyRequest,
 }: CreateSitterRequestModalProps) {
   // Form state
-  const [selectedPetId, setSelectedPetId] = useState<string>(pets[0]?.id || "");
+  // In the order picked. The first one is the main pet.
+  const [selectedPetIds, setSelectedPetIds] = useState<string[]>(pets[0] ? [pets[0].id] : []);
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [startTime, setStartTime] = useState("");
@@ -115,7 +117,7 @@ export function CreateSitterRequestModal({
   }
 
   const canSubmit =
-    Boolean(selectedPetId) &&
+    selectedPetIds.length > 0 &&
     Boolean(startDate) &&
     startAtDate !== null &&
     endAtDate !== null &&
@@ -135,7 +137,7 @@ export function CreateSitterRequestModal({
     setError("");
     try {
       await onSubmit({
-        petIds: [selectedPetId], // One pet for now
+        petIds: selectedPetIds,
         title: title.trim(),
         description: description.trim(),
         areaName: location.trim(),
@@ -231,7 +233,8 @@ export function CreateSitterRequestModal({
       >
         {/* 1. Choose your pet */}
         <section className="border-b border-line pb-6">
-          <span className={sectionTitleClass}>1. Choose your pet</span>
+          <span className={sectionTitleClass}>1. Choose your pets</span>
+          <p className="-mt-3 mb-4 text-[13px] text-muted">Pick up to {MAX_PETS} pets.</p>
 
           {pets.length === 0 ? (
             <p className="text-sm text-muted">
@@ -239,12 +242,13 @@ export function CreateSitterRequestModal({
             </p>
           ) : (
             <div
-              role="radiogroup"
-              aria-label="Choose your pet"
+              role="group"
+              aria-label="Choose your pets"
               className="grid grid-cols-1 sm:grid-cols-2 gap-3"
             >
               {pets.map((pet) => {
-                const isSelected = selectedPetId === pet.id;
+                const isSelected = selectedPetIds.includes(pet.id);
+                const isFull = !isSelected && selectedPetIds.length >= MAX_PETS;
                 const info = [
                   pet.breed,
                   pet.age != null ? `${pet.age} years` : null,
@@ -257,10 +261,16 @@ export function CreateSitterRequestModal({
                   <button
                     key={pet.id}
                     type="button"
-                    role="radio"
+                    role="checkbox"
                     aria-checked={isSelected}
-                    onClick={() => setSelectedPetId(pet.id)}
-                    className={`relative flex h-full items-center gap-3.5 p-3.5 rounded-16 border-2 text-left transition-all focus-visible:shadow-focus focus-visible:outline-none ${
+                    disabled={isFull}
+                    title={isFull ? `You can pick up to ${MAX_PETS} pets` : undefined}
+                    onClick={() =>
+                      setSelectedPetIds((ids) =>
+                        isSelected ? ids.filter((id) => id !== pet.id) : [...ids, pet.id],
+                      )
+                    }
+                    className={`relative flex h-full items-center gap-3.5 p-3.5 rounded-16 border-2 text-left transition-all focus-visible:shadow-focus focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${
                       isSelected
                         ? "border-olive bg-sage-faint shadow-card"
                         : "border-line bg-white hover:border-beige"

@@ -6,6 +6,7 @@ import { createNotification } from '@/lib/notifications/create';
 import { prisma } from '@/lib/prisma/client';
 import { getCurrentMember } from '@/lib/auth/member';
 import { getSitterStats } from '@/lib/sitter-board/stats';
+import { MAX_PETS } from '@/lib/sitter-board/pets';
 import { revalidatePath } from 'next/cache';
 
 const boardRequestInclude = {
@@ -151,19 +152,24 @@ export async function createSitterRequest(input: {
       return { success: false, error: 'A request can be at most 30 days long.' };
     }
 
-    if (input.petIds.length === 0) {
+    const petIds = [...new Set(input.petIds)];
+    if (petIds.length === 0) {
       return { success: false, error: 'Choose a pet.' };
     }
-    const pet = await prisma.pet.findFirst({
-      where: { id: input.petIds[0], ownerId: member.id, status: 'ACTIVE' },
-      select: { id: true },
+    if (petIds.length > MAX_PETS) {
+      return { success: false, error: `Choose up to ${MAX_PETS} pets.` };
+    }
+    const myPets = await prisma.pet.count({
+      where: { id: { in: petIds }, ownerId: member.id, status: 'ACTIVE' },
     });
-    if (!pet) return { success: false, error: 'Pet not found.' };
+    if (myPets !== petIds.length) return { success: false, error: 'Pet not found.' };
 
     await prisma.sitterRequest.create({
       data: {
         authorId: member.id,
-        petId: pet.id,
+        // The first pet is the main one
+        petId: petIds[0],
+        pets: { create: petIds.map((petId) => ({ petId })) },
         title,
         description,
         areaName,
