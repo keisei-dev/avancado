@@ -7,10 +7,13 @@ import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { Textarea } from '@/components/ui/text-area';
 import { Toast } from '@/components/ui/toast';
+import { PetSpecies } from '@/components/sitter-board/pet-badges';
+import type { Species } from '@/generated/prisma/client';
 
 type ApplyProps = {
   requestId: string;
   petName: string;
+  species: Species[];
   vaccinated: boolean;
   when: string;
   areaName: string;
@@ -43,11 +46,13 @@ export function ApplicationAction({
 function ApplyButton({
   requestId,
   petName,
+  species,
   vaccinated,
   when,
   areaName,
   onApplied,
 }: ApplyProps & { onApplied: () => void }) {
+  const many = species.length > 1;
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [available, setAvailable] = useState(false);
@@ -90,15 +95,20 @@ function ApplyButton({
         eyebrow={<span className="mt-1.5 mb-1.5 block">Pet sitting request</span>}
         title={`Apply to sit ${petName}`}
       >
+        {many && (
+          <div className="-mt-2.5 mb-3 flex flex-wrap gap-2">
+            <PetSpecies pets={species.map((item) => ({ species: item }))} />
+          </div>
+        )}
         <p
-          className={`-mt-2.5 flex items-start gap-2 rounded-12 px-3.5 py-2.5 text-[13px] ${
+          className={`${many ? '' : '-mt-2.5 '}flex items-start gap-2 rounded-12 px-3.5 py-2.5 text-[13px] ${
             vaccinated ? 'bg-success-soft text-success' : 'bg-amber-soft text-amber-ink'
           }`}
         >
           <ShieldCheck size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
           {vaccinated
-            ? `${petName} is vaccinated.`
-            : `${petName} is not vaccinated yet. Ask the owner in Messages if that matters for your own pets.`}
+            ? `${petName} ${many ? 'are' : 'is'} vaccinated.`
+            : `${many ? 'Not all of them are' : `${petName} is not`} vaccinated yet. Ask the owner in Messages if that matters for your own pets.`}
         </p>
 
         <label className="mt-4 block">
@@ -129,7 +139,16 @@ function ApplyButton({
             className="mt-0.5 size-[18px] shrink-0 accent-olive"
           />
           <span>
-            I&apos;m available <strong>{when}</strong> and can arrive in {areaName} on time.
+            {many ? (
+              <>
+                I&apos;m available <strong>{when}</strong>, can arrive in {areaName} on time, and can
+                look after all {species.length} pets.
+              </>
+            ) : (
+              <>
+                I&apos;m available <strong>{when}</strong> and can arrive in {areaName} on time.
+              </>
+            )}
           </span>
         </label>
 

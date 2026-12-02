@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { MessageButton } from '@/components/sitter-board/message-button';
+import { PetAvatars, PetSpecies } from '@/components/sitter-board/pet-badges';
 import type { ReactNode } from 'react';
 import {
   Activity,
@@ -22,6 +23,7 @@ import { ReviewOwnerButton } from '@/components/sitter-board/application-buttons
 import { CancelMatchButton, ReviewSitterButton } from '@/components/sitter-board/owner-actions';
 import { SitterMini } from '@/components/sitter-board/sitter-mini';
 import { firstName, hoursLabel, statsLine, timeAgo } from '@/lib/sitter-board/format';
+import { petNames, requestPets, vaccineLabel } from '@/lib/sitter-board/pets';
 import type { getSitterBoard } from '@/app/sitter-board/actions';
 
 type BoardData = NonNullable<Awaited<ReturnType<typeof getSitterBoard>>['data']>;
@@ -127,6 +129,10 @@ export function RequestCard({
 
   const isMine = memberId !== null && req.author?.id === memberId;
 
+  const pets = req.pet ? requestPets(req.pet, req.pets) : [];
+  const names = petNames(pets.map((pet) => pet.name));
+  const allVaccinated = pets.every((pet) => pet.isVaccinated);
+
   // Only My requests data has applicant names
   const ownerApps = variant === 'mine' ? (req as OwnerRequest).applications : [];
   const owner = variant === 'mine';
@@ -143,7 +149,7 @@ export function RequestCard({
   const reviewProps = matched && {
     requestId: req.id,
     sitter: matched.applicant,
-    petName: req.pet?.name ?? 'your pet',
+    petName: names || 'your pet',
     dateLabel,
     durationLabel: duration ?? '',
     onDone: done,
@@ -196,21 +202,32 @@ export function RequestCard({
           </h2>
 
           <p className="text-sm text-muted mb-3">
-            <span className="font-medium text-brown">{req.pet?.name}</span>
-            {req.pet?.breed && ` · ${req.pet.breed}`}
+            {pets.length > 1 && (
+              <span className="mr-2">
+                <PetAvatars pets={pets} />
+              </span>
+            )}
+            <span className="font-medium text-brown">{names}</span>
+            {pets.length === 1 && pets[0].breed && ` · ${pets[0].breed}`}
+            {pets.length > 1 && (
+              <>
+                {' · '}
+                <PetSpecies pets={pets} compact />
+              </>
+            )}
             {isMine
               ? ' · Posted by you'
               : req.author?.name && ` · Posted by ${req.author.name}`}
           </p>
 
-          {req.pet && (
+          {pets.length > 0 && (
             <span
               className={`mb-4 inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full ${
-                req.pet.isVaccinated ? 'bg-success-soft text-success' : 'bg-amber-soft text-amber-ink'
+                allVaccinated ? 'bg-success-soft text-success' : 'bg-amber-soft text-amber-ink'
               }`}
             >
               <ShieldCheck size={14} aria-hidden="true" />
-              {req.pet.isVaccinated ? 'Vaccinated' : 'Not vaccinated yet'}
+              {vaccineLabel(pets)}
             </span>
           )}
 
@@ -341,7 +358,7 @@ export function RequestCard({
                 ) : (
                   <ReviewOwnerButton
                     requestId={req.id}
-                    petName={req.pet?.name ?? 'the pet'}
+                    petName={names || 'the pet'}
                     ownerName={req.author?.name ?? 'the owner'}
                     onDone={done}
                   />

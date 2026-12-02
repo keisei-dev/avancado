@@ -5,6 +5,7 @@ import { assertNotAdmin } from '@/lib/auth/admin';
 import { getCurrentMember } from '@/lib/auth/member';
 import { createNotification } from '@/lib/notifications/create';
 import { prisma } from '@/lib/prisma/client';
+import { petNamesSelect, requestPetNames } from '@/lib/sitter-board/pets';
 import { revalidatePath } from 'next/cache';
 
 export async function getSitterRequestDetail(requestId: string) {
@@ -13,6 +14,7 @@ export async function getSitterRequestDetail(requestId: string) {
       where: { id: requestId },
       include: {
         pet: true,
+        pets: { include: { pet: true } },
         author: true,
         applications: {
           orderBy: { createdAt: 'asc' },
@@ -48,7 +50,7 @@ async function getMyRequest(requestId: string) {
       id: true,
       authorId: true,
       status: true,
-      pet: { select: { name: true } },
+      ...petNamesSelect,
       applications: { select: { id: true, applicantId: true, status: true } },
     },
   });
@@ -103,7 +105,7 @@ export async function selectSitter(requestId: string, applicationId: string) {
         type: 'APPLICATION_ACCEPTED',
         requestId: request.id,
         actorName: member.name,
-        petName: request.pet.name,
+        petName: requestPetNames(request),
       }),
       ...others.map((a) =>
         createNotification({
@@ -111,7 +113,7 @@ export async function selectSitter(requestId: string, applicationId: string) {
           type: 'APPLICATION_REJECTED',
           requestId: request.id,
           actorName: member.name,
-          petName: request.pet.name,
+          petName: requestPetNames(request),
         }),
       ),
     ]);
@@ -159,7 +161,7 @@ export async function cancelMatch(requestId: string) {
       type: 'MATCH_CANCELLED',
       requestId: request.id,
       actorName: member.name,
-      petName: request.pet.name,
+      petName: requestPetNames(request),
     });
 
     refresh(request.id);
@@ -226,7 +228,7 @@ export async function reviewSitter(input: { requestId: string; rating: number; c
         type: 'REQUEST_COMPLETED',
         requestId: request.id,
         actorName: member.name,
-        petName: request.pet.name,
+        petName: requestPetNames(request),
       });
     }
 
@@ -261,7 +263,7 @@ export async function deleteSitterRequest(requestId: string) {
         type: 'MATCH_CANCELLED',
         requestId: request.id,
         actorName: member.name,
-        petName: request.pet.name,
+        petName: requestPetNames(request),
       });
     }
 

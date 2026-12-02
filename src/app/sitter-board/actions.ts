@@ -6,12 +6,21 @@ import { createNotification } from '@/lib/notifications/create';
 import { prisma } from '@/lib/prisma/client';
 import { getCurrentMember } from '@/lib/auth/member';
 import { getSitterStats } from '@/lib/sitter-board/stats';
+import { MAX_PETS, petNamesSelect, requestPetNames } from '@/lib/sitter-board/pets';
 import { revalidatePath } from 'next/cache';
 
+const petCardSelect = {
+  id: true,
+  name: true,
+  breed: true,
+  species: true,
+  imageUrl: true,
+  isVaccinated: true,
+} as const;
+
 const boardRequestInclude = {
-  pet: {
-    select: { id: true, name: true, breed: true, imageUrl: true, isVaccinated: true },
-  },
+  pet: { select: petCardSelect },
+  pets: { select: { pet: { select: petCardSelect } } },
   author: {
     select: { id: true, name: true },
   },
@@ -151,19 +160,24 @@ export async function createSitterRequest(input: {
       return { success: false, error: 'A request can be at most 30 days long.' };
     }
 
-    if (input.petIds.length === 0) {
+    const petIds = [...new Set(input.petIds)];
+    if (petIds.length === 0) {
       return { success: false, error: 'Choose a pet.' };
     }
-    const pet = await prisma.pet.findFirst({
-      where: { id: input.petIds[0], ownerId: member.id, status: 'ACTIVE' },
-      select: { id: true },
+    if (petIds.length > MAX_PETS) {
+      return { success: false, error: `Choose up to ${MAX_PETS} pets.` };
+    }
+    const myPets = await prisma.pet.count({
+      where: { id: { in: petIds }, ownerId: member.id, status: 'ACTIVE' },
     });
-    if (!pet) return { success: false, error: 'Pet not found.' };
+    if (myPets !== petIds.length) return { success: false, error: 'Pet not found.' };
 
     await prisma.sitterRequest.create({
       data: {
         authorId: member.id,
-        petId: pet.id,
+        // The first pet is the main one
+        petId: petIds[0],
+        pets: { create: petIds.map((petId) => ({ petId })) },
         title,
         description,
         areaName,
@@ -204,7 +218,7 @@ export async function applyToSitterRequest(input: {
 
     const request = await prisma.sitterRequest.findUnique({
       where: { id: input.requestId },
-      select: { id: true, authorId: true, status: true, pet: { select: { name: true } } },
+      select: { id: true, authorId: true, status: true, ...petNamesSelect },
     });
     if (!request || request.status === RequestStatus.HIDDEN) {
       return { success: false, error: 'This request could not be found.' };
@@ -231,7 +245,7 @@ export async function applyToSitterRequest(input: {
       type: 'APPLICATION_RECEIVED',
       requestId: request.id,
       actorName: member.name,
-      petName: request.pet.name,
+      petName: requestPetNames(request),
     });
 
     revalidatePath(`/sitter-board/${request.id}`);
@@ -253,7 +267,7 @@ export async function withdrawApplication(requestId: string) {
       select: {
         id: true,
         status: true,
-        request: { select: { authorId: true, pet: { select: { name: true } } } },
+        request: { select: { authorId: true, ...petNamesSelect } },
       },
     });
     if (!application) return { success: false, error: 'Application not found.' };
@@ -268,7 +282,7 @@ export async function withdrawApplication(requestId: string) {
       type: 'APPLICATION_WITHDRAWN',
       requestId,
       actorName: member.name,
-      petName: application.request.pet.name,
+      petName: requestPetNames(application.request),
     });
 
     revalidatePath(`/sitter-board/${requestId}`);
