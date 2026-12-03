@@ -8,7 +8,7 @@ import type {
 export function buildLinkPath(
   type: NotificationType,
   target: NotificationTarget,
-): string {
+): string | null {
   switch (type) {
     case "APPLICATION_RECEIVED":
     case "APPLICATION_WITHDRAWN":
@@ -31,6 +31,14 @@ export function buildLinkPath(
 
     case "NEW_MESSAGE":
       return `/messages/${requireId(target.conversationId, type)}`;
+
+    case "NEW_REVIEW":
+    case "VERIFICATION_APPROVED":
+    case "VERIFICATION_REJECTED":
+      return "/profile/me";
+
+    case "CONTENT_HIDDEN":
+      return null;
 
     default:
       // If someone adds a new type to the enum but forgets this switch,

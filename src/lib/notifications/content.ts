@@ -15,6 +15,8 @@ const TITLES: Record<NotificationType, string> = {
   NEW_MESSAGE: "New message",
   MATCH_CANCELLED: "Match cancelled",
   APPLICATION_WITHDRAWN: "Application withdrawn",
+  NEW_REVIEW: "New review",
+  CONTENT_HIDDEN: "Content hidden",
 };
 
 // The body text can use names. It returns null when a name is missing,
@@ -25,6 +27,7 @@ export function buildContent(
 ): { title: string; body: string | null } {
   const actor = context.actorName;
   const pet = context.petName;
+  const label = context.contentLabel;
 
   const bodies: Record<NotificationType, string | null> = {
     APPLICATION_RECEIVED:
@@ -44,6 +47,8 @@ export function buildContent(
       actor && pet ? `${actor} cancelled the match for ${pet}.` : null,
     APPLICATION_WITHDRAWN:
       actor && pet ? `${actor} withdrew their application for ${pet}.` : null,
+    NEW_REVIEW: actor ? `${actor} left you a review.` : null,
+    CONTENT_HIDDEN: `An admin hid ${label ?? "something you shared"} because it did not follow our community guidelines.`,
   };
 
   return { title: TITLES[type], body: bodies[type] };
