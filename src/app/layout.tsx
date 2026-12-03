@@ -7,6 +7,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { TopBar } from "@/components/layout/top-bar";
 import { getCurrentMember, isAdminMember } from "@/lib/auth/member";
 import { logoutMember } from "@/app/(auth)/actions";
+import { Footer } from "@/components/layout/footer";
 
 import { getMyNotifications } from "@/lib/notifications/queries";
 import { markAllReadAction, markReadAction } from "@/app/notifications/actions";
@@ -87,6 +88,7 @@ export default function RootLayout({
             }
           >
             {children}
+            <Footer />
           </AppShell>
         </Suspense>
       </body>

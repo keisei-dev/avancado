@@ -47,9 +47,9 @@ export default async function Home() {
       <aside className="sticky top-24 hidden w-[320px] self-start flex-col gap-5 xl:flex">
         <LostPetCard lostPets={lostPets} />
         <TrustedSittersCard sitters={sitters} />
-        <p className="text-xs leading-relaxed text-muted">
+        {/* <p className="text-xs leading-relaxed text-muted">
           Avancado · Made for Vancouver’s pets and their people.
-        </p>
+        </p> */}
       </aside>
     </main>
   );
