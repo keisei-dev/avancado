@@ -80,7 +80,7 @@ export const TERMS: LegalDoc = {
       id: "action",
       title: "Reports and account action",
       body: [
-        "Anyone can report a post, request, review or member. Our team reviews every report.",
+        "Members can report a community post, a sitter request or a map place. Our team reviews every report.",
         "We may hide content, limit features or close accounts to protect people and pets.",
       ],
     },
@@ -226,8 +226,8 @@ export const SAFETY: LegalDoc = {
       id: "report",
       title: "Report a concern",
       body: [
-        "Use Report on any post, request, review or profile. Reports are private, and our team reviews each one.",
-        "If someone makes you feel unsafe, report their profile.",
+        "Use Report on any community post, sitter request or map place. Reports are private, and our team reviews each one.",
+        "If someone makes you feel unsafe, stop replying and email us at avancado2026@gmail.com.",
       ],
     },
     {
