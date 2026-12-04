@@ -108,7 +108,7 @@ If you forget step 2 or 3, `npm run typecheck` fails. That is on purpose.
 
 ## 6. Notification settings
 
-Members can turn some notifications off in Account settings. The switches are
+Members can turn some notifications off in Account settings (Notifications tab). The switches are
 defined in `src/lib/notifications/groups.ts`.
 
 - `createNotification()` creates nothing and returns `null` when the recipient
