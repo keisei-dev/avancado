@@ -2,10 +2,11 @@
 
 import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
-import { Camera, MapPin, PawPrint, Send, TriangleAlert, X } from "lucide-react";
+import { MapPin, PawPrint, Send, TriangleAlert } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import type { CommunityPostView } from "./post-card";
 import { createPost } from "@/app/community/actions";
+import { PhotoUpload } from "@/components/ui/photo-upload";
 import { Avatar } from "@/components/ui/avatar";
 import { Button, buttonClass } from "@/components/ui/button";
 
@@ -23,7 +24,7 @@ export function PostComposer({
   onBusyChange?: (busy: boolean) => void;
 }) {
   const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState("");
+  const [cropping, setCropping] = useState(false);
   const [error, setError] = useState("");
   const [state, action, pending] = useActionState(
     async (previous: { error: string }, data: FormData) => {
@@ -69,10 +70,6 @@ export function PostComposer({
     { error: "" },
   );
   useEffect(() => {
-    if (!preview) return;
-    return () => URL.revokeObjectURL(preview);
-  }, [preview]);
-  useEffect(() => {
     onBusyChange?.(pending);
   }, [pending, onBusyChange]);
   const busy = pending;
@@ -103,60 +100,33 @@ export function PostComposer({
         </div>
       </div>
       <fieldset disabled={busy} className="space-y-5 disabled:opacity-60">
-        <div className="relative">
-          <label className="relative flex min-h-[150px] cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-16 border-2 border-dashed border-line-strong bg-ivory text-center focus-within:shadow-focus">
-            {preview || existing?.imageUrl ? (
-              <img
-                src={preview || existing?.imageUrl}
-                alt="Selected photo preview"
-                className="max-h-[280px] w-full object-contain"
-              />
-            ) : (
-              <>
-                <Camera size={32} className="text-olive" />
-                <strong>Add a photo</strong>
-                <span className="px-4 text-xs text-muted">
-                  Choose a clear JPG or PNG from your device · Up to 5 MB
-                </span>
-              </>
-            )}
-            <input
-              aria-label="Choose post photo"
-              type="file"
-              accept="image/jpeg,image/png"
-              className="absolute inset-0 cursor-pointer opacity-0"
-              onChange={(e) => {
-                const selected = e.target.files?.[0];
-                e.target.value = "";
-                if (!selected) return;
-                if (
-                  !["image/jpeg", "image/png"].includes(selected.type) ||
-                  selected.size > 5242880
-                ) {
-                  setError("Choose a JPG or PNG under 5 MB.");
-                  return;
-                }
-                const url = URL.createObjectURL(selected);
-                setFile(selected);
-                setPreview(url);
-                setError("");
-              }}
-            />
-          </label>
-          {file && (
-            <button
-              type="button"
-              aria-label="Remove photo"
-              onClick={() => {
-                setFile(null);
-                setPreview("");
-              }}
-              className="absolute top-3 right-3 rounded-full bg-white p-2 shadow-card"
-            >
-              <X size={18} />
-            </button>
-          )}
-        </div>
+        {!file && existing?.imageUrl && (
+          <img
+            src={existing.imageUrl}
+            alt="Current post photo"
+            className="aspect-[5/4] w-full rounded-16 object-cover"
+          />
+        )}
+        <PhotoUpload
+          value={file}
+          onChange={(photo) => {
+            setFile(photo);
+            setError("");
+          }}
+          aspect={5 / 4}
+          outputSize={{ width: 1000, height: 800 }}
+          accept="image/jpeg,image/png"
+          validate={(photo) =>
+            !["image/jpeg", "image/png"].includes(photo.type) ||
+            photo.size > 5242880
+              ? "Choose a JPG or PNG under 5 MB."
+              : null
+          }
+          onError={setError}
+          onCroppingChange={setCropping}
+          label={existing ? "Replace photo" : "Add a photo"}
+          hint="JPG or PNG · Up to 5 MB · Crop to 5:4"
+        />
         <label className="block text-sm font-semibold">
           Caption
           <textarea
@@ -235,7 +205,7 @@ export function PostComposer({
             Cancel
           </Link>
         )}
-        <Button type="submit" loading={busy}>
+        <Button type="submit" loading={busy} disabled={cropping}>
           <Send size={16} />
           {pending ? "Posting…" : existing ? "Save" : "Post"}
         </Button>

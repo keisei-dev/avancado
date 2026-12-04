@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 
 type LostPetCardProps = {
+  onSeeAll?: () => void;
   lostPets: {
     id: string;
     caption: string;
@@ -10,19 +11,29 @@ type LostPetCardProps = {
   }[];
 };
 
-export default function LostPetCard({ lostPets }: LostPetCardProps) {
+export default function LostPetCard({ lostPets, onSeeAll }: LostPetCardProps) {
   if (lostPets.length === 0) return null;
 
   return (
     <section className="rounded-20 border border-line bg-white p-4">
       <header className="mb-3 flex items-center justify-between">
         <h2 className="text-sm font-bold">Lost pets nearby</h2>
-        <Link
-          href="/community"
-          className="text-xs font-semibold text-olive-dark hover:text-olive"
-        >
-          See all
-        </Link>
+        {onSeeAll ? (
+          <button
+            type="button"
+            onClick={onSeeAll}
+            className="text-xs font-semibold text-olive-dark hover:text-olive"
+          >
+            See all
+          </button>
+        ) : (
+          <Link
+            href="/community"
+            className="text-xs font-semibold text-olive-dark hover:text-olive"
+          >
+            See all
+          </Link>
+        )}
       </header>
 
       {lostPets.map((post) => (
