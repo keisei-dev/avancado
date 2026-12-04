@@ -1,12 +1,6 @@
 import type { ButtonHTMLAttributes } from "react";
 import Link from "next/link";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Eye,
-  EyeOff,
-  Flag,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye, EyeOff, Flag } from "lucide-react";
 import { RequestStatus } from "@/generated/prisma/client";
 import {
   hideSitterRequest,
@@ -242,7 +236,9 @@ export function SitterRequestsBoard({
               <thead>
                 <tr className="border-b border-line bg-ivory text-[11px] font-semibold tracking-[0.08em] text-muted uppercase">
                   <th className="px-4 py-3 font-semibold">Post ID</th>
-                  <th className="px-4 py-3 font-semibold">Author / Pet Owner</th>
+                  <th className="px-4 py-3 font-semibold">
+                    Author / Pet Owner
+                  </th>
                   <th className="px-4 py-3 font-semibold">Title</th>
                   <th className="px-4 py-3 font-semibold">Posted</th>
                   <th className="px-4 py-3 font-semibold">Sitting date</th>

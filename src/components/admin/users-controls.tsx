@@ -215,7 +215,9 @@ export function ReviewDocumentButton({
               <FileText size={18} aria-hidden="true" />
             </span>
             <div>
-              <p className="text-sm font-semibold text-brown">{documentLabel}</p>
+              <p className="text-sm font-semibold text-brown">
+                {documentLabel}
+              </p>
               <p className="text-[13px] text-muted">
                 {pending
                   ? "Loading the ID file…"

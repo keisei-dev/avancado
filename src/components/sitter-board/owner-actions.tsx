@@ -1,19 +1,19 @@
-'use client';
+"use client";
 
-import { useState, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
-import { Check, Trash2 } from 'lucide-react';
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Check, Trash2 } from "lucide-react";
 import {
   cancelMatch,
   deleteSitterRequest,
   reviewSitter,
-} from '@/app/sitter-board/[requestId]/actions';
-import { Avatar } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
-import { Modal } from '@/components/ui/modal';
-import { StarRating } from '@/components/ui/star-rating';
-import { Textarea } from '@/components/ui/text-area';
-import { firstName } from '@/lib/sitter-board/format';
+} from "@/app/sitter-board/[requestId]/actions";
+import { Avatar } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Modal } from "@/components/ui/modal";
+import { StarRating } from "@/components/ui/star-rating";
+import { Textarea } from "@/components/ui/text-area";
+import { firstName } from "@/lib/sitter-board/format";
 
 type Sitter = { name: string; image: string | null; isVerified: boolean };
 
@@ -34,7 +34,7 @@ export function CancelMatchButton({
       onDone(
         result.success
           ? `The match with ${firstName(sitterName)} was cancelled. You can choose another sitter.`
-          : (result.error ?? 'Something went wrong.'),
+          : (result.error ?? "Something went wrong."),
       );
     });
   };
@@ -73,7 +73,7 @@ export function ReviewSitterButton({
 }) {
   const [open, setOpen] = useState(false);
   const [rating, setRating] = useState(0);
-  const [comment, setComment] = useState('');
+  const [comment, setComment] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -87,14 +87,14 @@ export function ReviewSitterButton({
     startTransition(async () => {
       const result = await reviewSitter({ requestId, rating, comment });
       if (!result.success) {
-        setError(result.error ?? 'Something went wrong.');
+        setError(result.error ?? "Something went wrong.");
         return;
       }
       setOpen(false);
       onDone(
         result.finished
-          ? 'Sitting marked as done and your review was posted.'
-          : 'Thanks! Your review was posted.',
+          ? "Sitting marked as done and your review was posted."
+          : "Thanks! Your review was posted.",
       );
     });
   };
@@ -124,20 +124,31 @@ export function ReviewSitterButton({
         }
       >
         <div className="flex items-center gap-4 rounded-16 bg-ivory px-4 py-4">
-          <Avatar name={sitter.name} src={sitter.image} size="lg" verified={sitter.isVerified} />
+          <Avatar
+            name={sitter.name}
+            src={sitter.image}
+            size="lg"
+            verified={sitter.isVerified}
+          />
           <div className="min-w-0">
-            <strong className="block font-semibold text-brown">{sitter.name}</strong>
+            <strong className="block font-semibold text-brown">
+              {sitter.name}
+            </strong>
             <span className="block text-sm text-muted">
               Sat {petName} on {dateLabel} · {durationLabel}
             </span>
           </div>
         </div>
 
-        <p className="mt-5 mb-1.5 text-[13px] font-semibold text-brown">Your rating</p>
+        <p className="mt-5 mb-1.5 text-[13px] font-semibold text-brown">
+          Your rating
+        </p>
         <StarRating value={rating} onChange={setRating} size={25} />
 
         <label className="mt-4 block">
-          <span className="mb-2 block text-[13px] font-semibold text-brown">Review note</span>
+          <span className="mb-2 block text-[13px] font-semibold text-brown">
+            Review note
+          </span>
           <Textarea
             value={comment}
             onValueChange={setComment}
@@ -160,10 +171,10 @@ export function ReviewSitterButton({
 }
 
 const DELETE_REASONS = [
-  'No longer need a sitter',
-  'Plans changed',
-  'Found help elsewhere',
-  'Posted by mistake',
+  "No longer need a sitter",
+  "Plans changed",
+  "Found help elsewhere",
+  "Posted by mistake",
 ];
 
 export function DeleteRequestButton({
@@ -177,14 +188,14 @@ export function DeleteRequestButton({
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState('');
+  const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   const close = () => {
     if (pending) return;
     setOpen(false);
-    setReason('');
+    setReason("");
     setError(null);
   };
 
@@ -192,10 +203,10 @@ export function DeleteRequestButton({
     startTransition(async () => {
       const result = await deleteSitterRequest(requestId);
       if (!result.success) {
-        setError(result.error ?? 'Something went wrong.');
+        setError(result.error ?? "Something went wrong.");
         return;
       }
-      router.push('/sitter-board/my-requests?deleted=1');
+      router.push("/sitter-board/my-requests?deleted=1");
     });
   };
 
@@ -216,21 +227,28 @@ export function DeleteRequestButton({
         eyebrow="Delete request"
         title="Delete this sitter request?"
         lead={`This removes “${title}” and closes ${
-          applicantCount ? `all ${applicantCount} applications` : 'the request'
+          applicantCount ? `all ${applicantCount} applications` : "the request"
         }.`}
         footer={
           <>
             <Button variant="secondary" onClick={close} disabled={pending}>
               Keep request
             </Button>
-            <Button variant="danger" loading={pending} disabled={!reason} onClick={remove}>
+            <Button
+              variant="danger"
+              loading={pending}
+              disabled={!reason}
+              onClick={remove}
+            >
               <Trash2 size={16} aria-hidden="true" />
               Delete request
             </Button>
           </>
         }
       >
-        <p className="mb-2 text-[13px] font-semibold text-brown">Why are you deleting it?</p>
+        <p className="mb-2 text-[13px] font-semibold text-brown">
+          Why are you deleting it?
+        </p>
         <div className="grid gap-2">
           {DELETE_REASONS.map((item) => {
             const active = reason === item;
@@ -242,13 +260,15 @@ export function DeleteRequestButton({
                 onClick={() => setReason(item)}
                 className={`flex items-center gap-3 rounded-16 border px-4 py-3 text-left text-[15px] font-medium transition-colors ${
                   active
-                    ? 'border-olive bg-sage-faint text-brown'
-                    : 'border-line bg-white text-brown hover:border-beige'
+                    ? "border-olive bg-sage-faint text-brown"
+                    : "border-line bg-white text-brown hover:border-beige"
                 }`}
               >
                 <span
                   className={`grid size-5 shrink-0 place-items-center rounded-full border ${
-                    active ? 'border-olive bg-olive text-white' : 'border-line-strong'
+                    active
+                      ? "border-olive bg-olive text-white"
+                      : "border-line-strong"
                   }`}
                 >
                   {active && <Check size={13} aria-hidden="true" />}

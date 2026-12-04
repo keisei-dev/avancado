@@ -206,7 +206,12 @@ export function AdminRangePills({
               </p>
             ) : null}
             <div className="flex justify-end gap-2">
-              <Button type="button" variant="secondary" size="sm" onClick={clear}>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={clear}
+              >
                 Clear
               </Button>
               <Button type="button" size="sm" onClick={apply}>

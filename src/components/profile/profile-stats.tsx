@@ -41,9 +41,9 @@ export default function ProfileStats({
   const years = createdAt ? getYearsSince(createdAt) : 0;
   const memberSince = createdAt
     ? new Date(createdAt).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-    })
+        year: "numeric",
+        month: "short",
+      })
     : "—";
 
   const tiles = [
@@ -59,9 +59,10 @@ export default function ProfileStats({
       icon: <ThumbsUp size={18} aria-hidden="true" />,
       value: ownerGood,
       label: "Happy sittings",
-      note: ownerReviews > 0
-        ? `${ownerGood} of ${ownerReviews} positive reviews`
-        : "No sitter feedback yet",
+      note:
+        ownerReviews > 0
+          ? `${ownerGood} of ${ownerReviews} positive reviews`
+          : "No sitter feedback yet",
     },
     {
       tone: "lavender" as const,
@@ -78,15 +79,16 @@ export default function ProfileStats({
   return (
     <div className="flex flex-col gap-3">
       {bio ? (
-        <div className="text-md text-brown-2">
-          {bio}
-        </div>
+        <div className="text-md text-brown-2">{bio}</div>
       ) : !canEdit ? (
         // Visitors: build a short intro from info every member has
         <div className="text-md text-brown-2">
           {name} {areaName ? `lives in ${areaName} and ` : ""}joined Avancado in{" "}
           {createdAt
-            ? new Date(createdAt).toLocaleDateString("en-US", { month: "long", year: "numeric" })
+            ? new Date(createdAt).toLocaleDateString("en-US", {
+                month: "long",
+                year: "numeric",
+              })
             : "recently"}
           .
         </div>

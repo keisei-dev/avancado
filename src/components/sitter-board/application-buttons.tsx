@@ -1,14 +1,18 @@
-'use client';
+"use client";
 
-import { useState, useTransition, type ReactNode } from 'react';
-import { Check, Frown, ShieldCheck, Smile } from 'lucide-react';
-import { applyToSitterRequest, reviewOwner, withdrawApplication } from '@/app/sitter-board/actions';
-import { Button } from '@/components/ui/button';
-import { Modal } from '@/components/ui/modal';
-import { Textarea } from '@/components/ui/text-area';
-import { Toast } from '@/components/ui/toast';
-import { PetSpecies } from '@/components/sitter-board/pet-badges';
-import type { Species } from '@/generated/prisma/client';
+import { useState, useTransition, type ReactNode } from "react";
+import { Check, Frown, ShieldCheck, Smile } from "lucide-react";
+import {
+  applyToSitterRequest,
+  reviewOwner,
+  withdrawApplication,
+} from "@/app/sitter-board/actions";
+import { Button } from "@/components/ui/button";
+import { Modal } from "@/components/ui/modal";
+import { Textarea } from "@/components/ui/text-area";
+import { Toast } from "@/components/ui/toast";
+import { PetSpecies } from "@/components/sitter-board/pet-badges";
+import type { Species } from "@/generated/prisma/client";
 
 type ApplyProps = {
   requestId: string;
@@ -38,7 +42,12 @@ export function ApplicationAction({
           {note}
         </>
       )}
-      {toastId && <Toast key={toastId} message="Application sent. Track it under Applied." />}
+      {toastId && (
+        <Toast
+          key={toastId}
+          message="Application sent. Track it under Applied."
+        />
+      )}
     </>
   );
 }
@@ -54,7 +63,7 @@ function ApplyButton({
 }: ApplyProps & { onApplied: () => void }) {
   const many = species.length > 1;
   const [open, setOpen] = useState(false);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState("");
   const [available, setAvailable] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -73,11 +82,11 @@ function ApplyButton({
         available,
       });
       if (!result.success) {
-        setError(result.error ?? 'Something went wrong.');
+        setError(result.error ?? "Something went wrong.");
         return;
       }
       setOpen(false);
-      setMessage('');
+      setMessage("");
       setAvailable(false);
       onApplied();
     });
@@ -92,7 +101,9 @@ function ApplyButton({
       <Modal
         open={open}
         onClose={close}
-        eyebrow={<span className="mt-1.5 mb-1.5 block">Pet sitting request</span>}
+        eyebrow={
+          <span className="mt-1.5 mb-1.5 block">Pet sitting request</span>
+        }
         title={`Apply to sit ${petName}`}
       >
         {many && (
@@ -101,14 +112,20 @@ function ApplyButton({
           </div>
         )}
         <p
-          className={`${many ? '' : '-mt-2.5 '}flex items-start gap-2 rounded-12 px-3.5 py-2.5 text-[13px] ${
-            vaccinated ? 'bg-success-soft text-success' : 'bg-amber-soft text-amber-ink'
+          className={`${many ? "" : "-mt-2.5 "}flex items-start gap-2 rounded-12 px-3.5 py-2.5 text-[13px] ${
+            vaccinated
+              ? "bg-success-soft text-success"
+              : "bg-amber-soft text-amber-ink"
           }`}
         >
-          <ShieldCheck size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <ShieldCheck
+            size={14}
+            className="mt-0.5 shrink-0"
+            aria-hidden="true"
+          />
           {vaccinated
-            ? `${petName} ${many ? 'are' : 'is'} vaccinated.`
-            : `${many ? 'Not all of them are' : `${petName} is not`} vaccinated yet. Ask the owner in Messages if that matters for your own pets.`}
+            ? `${petName} ${many ? "are" : "is"} vaccinated.`
+            : `${many ? "Not all of them are" : `${petName} is not`} vaccinated yet. Ask the owner in Messages if that matters for your own pets.`}
         </p>
 
         <label className="mt-4 block">
@@ -129,7 +146,9 @@ function ApplyButton({
           />
         </label>
 
-        <p className="mt-3.5 mb-2 text-[13px] font-semibold text-brown">Please confirm</p>
+        <p className="mt-3.5 mb-2 text-[13px] font-semibold text-brown">
+          Please confirm
+        </p>
         <label className="flex cursor-pointer items-start gap-3 rounded-16 border border-sage bg-sage-faint px-4 py-3.5 text-sm text-brown">
           <input
             type="checkbox"
@@ -141,12 +160,14 @@ function ApplyButton({
           <span>
             {many ? (
               <>
-                I&apos;m available <strong>{when}</strong>, can arrive in {areaName} on time, and can
-                look after all {species.length} pets.
+                I&apos;m available <strong>{when}</strong>, can arrive in{" "}
+                {areaName} on time, and can look after all {species.length}{" "}
+                pets.
               </>
             ) : (
               <>
-                I&apos;m available <strong>{when}</strong> and can arrive in {areaName} on time.
+                I&apos;m available <strong>{when}</strong> and can arrive in{" "}
+                {areaName} on time.
               </>
             )}
           </span>
@@ -167,7 +188,8 @@ function ApplyButton({
           Submit application
         </Button>
         <p className="mt-3 text-center text-[13px] text-muted">
-          The owner will see your profile and message, and you can chat in Messages.
+          The owner will see your profile and message, and you can chat in
+          Messages.
         </p>
       </Modal>
     </>
@@ -181,7 +203,7 @@ function WithdrawButton({ requestId }: { requestId: string }) {
   const withdraw = () => {
     startTransition(async () => {
       const result = await withdrawApplication(requestId);
-      if (!result.success) setError(result.error ?? 'Something went wrong.');
+      if (!result.success) setError(result.error ?? "Something went wrong.");
     });
   };
 
@@ -211,7 +233,7 @@ export function ReviewOwnerButton({
   onDone: (message: string) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [mood, setMood] = useState<'good' | 'bad' | null>(null);
+  const [mood, setMood] = useState<"good" | "bad" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -226,26 +248,27 @@ export function ReviewOwnerButton({
     startTransition(async () => {
       const result = await reviewOwner({ requestId, mood });
       if (!result.success) {
-        setError(result.error ?? 'Something went wrong.');
+        setError(result.error ?? "Something went wrong.");
         return;
       }
       setOpen(false);
-      onDone('Thanks for your feedback!');
+      onDone("Thanks for your feedback!");
     });
   };
 
   const choices = [
     {
-      key: 'good',
-      label: 'Good',
+      key: "good",
+      label: "Good",
       Icon: Smile,
-      active: 'border-olive bg-sage-faint text-olive-dark ring-4 ring-sage-soft',
+      active:
+        "border-olive bg-sage-faint text-olive-dark ring-4 ring-sage-soft",
     },
     {
-      key: 'bad',
-      label: 'Not great',
+      key: "bad",
+      label: "Not great",
       Icon: Frown,
-      active: 'border-coral bg-coral-soft text-coral ring-4 ring-coral-soft',
+      active: "border-coral bg-coral-soft text-coral ring-4 ring-coral-soft",
     },
   ] as const;
 
@@ -263,8 +286,8 @@ export function ReviewOwnerButton({
         title={`How was your experience with ${petName}?`}
         lead={
           <span className="block sm:-mr-10 sm:whitespace-nowrap">
-            Your feedback about {ownerName.trim().split(/\s+/)[0]} helps neighbours trust each
-            other.
+            Your feedback about {ownerName.trim().split(/\s+/)[0]} helps
+            neighbours trust each other.
           </span>
         }
         footer={
@@ -286,13 +309,21 @@ export function ReviewOwnerButton({
               aria-pressed={mood === key}
               onClick={() => setMood(key)}
               className={`grid w-32 justify-items-center gap-2 rounded-16 border px-4 py-5 text-[15px] font-semibold transition-colors ${
-                mood === key ? active : 'border-line bg-white text-brown-2 hover:border-beige'
+                mood === key
+                  ? active
+                  : "border-line bg-white text-brown-2 hover:border-beige"
               }`}
             >
               <Icon
                 size={36}
                 strokeWidth={1.6}
-                className={mood === key ? '' : key === 'good' ? 'text-olive' : 'text-olive-soft'}
+                className={
+                  mood === key
+                    ? ""
+                    : key === "good"
+                      ? "text-olive"
+                      : "text-olive-soft"
+                }
                 aria-hidden="true"
               />
               {label}

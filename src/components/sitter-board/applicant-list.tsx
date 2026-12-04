@@ -1,16 +1,22 @@
-'use client';
+"use client";
 
-import { useLayoutEffect, useState, useTransition } from 'react';
-import Link from 'next/link';
-import { MessageButton } from '@/components/sitter-board/message-button';
-import { Check, ChevronDown, CircleCheck, Star, UsersRound } from 'lucide-react';
-import { selectSitter } from '@/app/sitter-board/[requestId]/actions';
-import { Avatar } from '@/components/ui/avatar';
-import { Button, buttonClass } from '@/components/ui/button';
-import { EmptyState } from '@/components/ui/empty-state';
-import { Modal } from '@/components/ui/modal';
-import { firstName, statsLine } from '@/lib/sitter-board/format';
-import type { SitterStats } from '@/lib/sitter-board/stats';
+import { useLayoutEffect, useState, useTransition } from "react";
+import Link from "next/link";
+import { MessageButton } from "@/components/sitter-board/message-button";
+import {
+  Check,
+  ChevronDown,
+  CircleCheck,
+  Star,
+  UsersRound,
+} from "lucide-react";
+import { selectSitter } from "@/app/sitter-board/[requestId]/actions";
+import { Avatar } from "@/components/ui/avatar";
+import { Button, buttonClass } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Modal } from "@/components/ui/modal";
+import { firstName, statsLine } from "@/lib/sitter-board/format";
+import type { SitterStats } from "@/lib/sitter-board/stats";
 
 export type ApplicantItem = {
   id: string;
@@ -24,7 +30,7 @@ export type ApplicantItem = {
   stats: SitterStats;
 };
 
-type Sort = 'earliest' | 'rating';
+type Sort = "earliest" | "rating";
 
 function ApplicantCard({
   requestId,
@@ -42,7 +48,7 @@ function ApplicantCard({
   onChoose: () => void;
 }) {
   const { stats } = applicant;
-  const sits = `${stats.sits} completed sit${stats.sits === 1 ? '' : 's'}`;
+  const sits = `${stats.sits} completed sit${stats.sits === 1 ? "" : "s"}`;
 
   return (
     <div
@@ -50,11 +56,13 @@ function ApplicantCard({
       tabIndex={0}
       onClick={onSelect}
       onKeyDown={(event) => {
-        if (event.key === 'Enter') onSelect();
+        if (event.key === "Enter") onSelect();
       }}
       className={`relative flex cursor-pointer flex-col rounded-2xl border bg-white p-5 transition-all ${
-        selected ? 'border-olive shadow-raised' : 'border-line hover:border-beige'
-      } ${dimmed ? 'opacity-50' : ''}`}
+        selected
+          ? "border-olive shadow-raised"
+          : "border-line hover:border-beige"
+      } ${dimmed ? "opacity-50" : ""}`}
     >
       <div className="flex items-start gap-3.5">
         <Avatar
@@ -64,18 +72,25 @@ function ApplicantCard({
           verified={applicant.isVerified}
         />
         <div className="min-w-0 flex-1">
-          <strong className="block text-[17px] font-semibold text-brown">{applicant.name}</strong>
+          <strong className="block text-[17px] font-semibold text-brown">
+            {applicant.name}
+          </strong>
           <span className="mt-0.5 flex items-center gap-1 text-[13px] text-muted">
             {stats.rating !== null && (
-              <Star size={12} className="shrink-0 text-star" fill="currentColor" aria-hidden="true" />
+              <Star
+                size={12}
+                className="shrink-0 text-star"
+                fill="currentColor"
+                aria-hidden="true"
+              />
             )}
             {stats.rating !== null
-              ? `${stats.rating} stars (${stats.reviews} review${stats.reviews === 1 ? '' : 's'}) · ${sits}`
+              ? `${stats.rating} stars (${stats.reviews} review${stats.reviews === 1 ? "" : "s"}) · ${sits}`
               : `No reviews yet · ${sits}`}
           </span>
           <span className="mt-0.5 block text-[13px] text-muted">
             {applicant.appliedLabel}
-            {applicant.cancelled && ' · Match cancelled'}
+            {applicant.cancelled && " · Match cancelled"}
           </span>
           <Link
             href={`/profile/${applicant.userId}`}
@@ -88,7 +103,7 @@ function ApplicantCard({
         {/* Always keep the space so the card doesn't shift */}
         <span
           className={`grid size-6 shrink-0 place-items-center rounded-full bg-olive text-white ${
-            selected ? '' : 'invisible'
+            selected ? "" : "invisible"
           }`}
         >
           <Check size={14} aria-hidden="true" />
@@ -106,7 +121,7 @@ function ApplicantCard({
         <MessageButton
           requestId={requestId}
           applicantId={applicant.userId}
-          className={buttonClass({ variant: 'secondary', size: 'sm' })}
+          className={buttonClass({ variant: "secondary", size: "sm" })}
         >
           Send message
         </MessageButton>
@@ -139,8 +154,8 @@ export function ApplicantList({
   dateLabel: string;
   applicants: ApplicantItem[];
 }) {
-  const [sort, setSort] = useState<Sort>('earliest');
-  const [selected, setSelected] = useState('');
+  const [sort, setSort] = useState<Sort>("earliest");
+  const [selected, setSelected] = useState("");
   const [confirming, setConfirming] = useState<ApplicantItem | null>(null);
   const [congrats, setCongrats] = useState<ApplicantItem | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -150,8 +165,10 @@ export function ApplicantList({
   useLayoutEffect(() => () => setCongrats(null), []);
 
   const sorted =
-    sort === 'rating'
-      ? [...applicants].sort((a, b) => (b.stats.rating ?? 0) - (a.stats.rating ?? 0))
+    sort === "rating"
+      ? [...applicants].sort(
+          (a, b) => (b.stats.rating ?? 0) - (a.stats.rating ?? 0),
+        )
       : applicants;
 
   const confirm = () => {
@@ -159,19 +176,19 @@ export function ApplicantList({
     startTransition(async () => {
       const result = await selectSitter(requestId, confirming.id);
       if (!result.success) {
-        setError(result.error ?? 'Something went wrong.');
+        setError(result.error ?? "Something went wrong.");
         return;
       }
       setCongrats(confirming);
       setConfirming(null);
-      setSelected('');
+      setSelected("");
     });
   };
 
   const closeConfirm = () => {
     if (pending) return;
     setConfirming(null);
-    setSelected('');
+    setSelected("");
     setError(null);
   };
 
@@ -186,13 +203,13 @@ export function ApplicantList({
             Choose the best match for {petName}
           </h2>
           <p className="mt-2 text-[15px] text-muted">
-            Select an applicant card to review your choice. You can message any applicant before you
-            decide.
+            Select an applicant card to review your choice. You can message any
+            applicant before you decide.
           </p>
 
           <div className="mt-6 mb-4 flex flex-wrap items-center justify-between gap-3">
             <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-olive-dark">
-              {applicants.length} applicant{applicants.length === 1 ? '' : 's'}
+              {applicants.length} applicant{applicants.length === 1 ? "" : "s"}
             </span>
             <label className="flex items-center gap-2.5 text-sm text-muted">
               Sort by:
@@ -223,7 +240,7 @@ export function ApplicantList({
                   applicant={a}
                   selected={selected === a.id}
                   dimmed={Boolean(selected) && selected !== a.id}
-                  onSelect={() => setSelected(selected === a.id ? '' : a.id)}
+                  onSelect={() => setSelected(selected === a.id ? "" : a.id)}
                   onChoose={() => {
                     setSelected(a.id);
                     setConfirming(a);
@@ -248,7 +265,11 @@ export function ApplicantList({
         title="Confirm matched"
         footer={
           <div className="flex w-full! justify-center gap-2.5">
-            <Button variant="secondary" onClick={closeConfirm} disabled={pending}>
+            <Button
+              variant="secondary"
+              onClick={closeConfirm}
+              disabled={pending}
+            >
               Select other
             </Button>
             <Button loading={pending} onClick={confirm}>
@@ -268,8 +289,12 @@ export function ApplicantList({
             <span className="mt-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-olive-dark">
               Selected sitter
             </span>
-            <strong className="text-lg font-semibold text-brown">{confirming.name}</strong>
-            <span className="text-[13px] text-muted">{statsLine(confirming.stats)}</span>
+            <strong className="text-lg font-semibold text-brown">
+              {confirming.name}
+            </strong>
+            <span className="text-[13px] text-muted">
+              {statsLine(confirming.stats)}
+            </span>
           </div>
         )}
         {error && (
@@ -299,14 +324,14 @@ export function ApplicantList({
               <MessageButton
                 requestId={requestId}
                 applicantId={congrats.userId}
-                className={buttonClass({ variant: 'secondary' })}
+                className={buttonClass({ variant: "secondary" })}
               >
                 Send message
               </MessageButton>
             )}
             <Link
               href="/sitter-board/my-requests?status=MATCHED"
-              className={buttonClass({ variant: 'primary' })}
+              className={buttonClass({ variant: "primary" })}
             >
               Go to matched page
             </Link>

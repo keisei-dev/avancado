@@ -72,7 +72,9 @@ export function CreateSitterRequestModal({
 }: CreateSitterRequestModalProps) {
   // Form state
   // In the order picked. The first one is the main pet.
-  const [selectedPetIds, setSelectedPetIds] = useState<string[]>(pets[0] ? [pets[0].id] : []);
+  const [selectedPetIds, setSelectedPetIds] = useState<string[]>(
+    pets[0] ? [pets[0].id] : [],
+  );
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [startTime, setStartTime] = useState("");
@@ -98,7 +100,9 @@ export function CreateSitterRequestModal({
   const startAtDate =
     startDate && effStart ? new Date(`${startDate}T${effStart}`) : null;
   const endAtDate =
-    effectiveEndDate && effEnd ? new Date(`${effectiveEndDate}T${effEnd}`) : null;
+    effectiveEndDate && effEnd
+      ? new Date(`${effectiveEndDate}T${effEnd}`)
+      : null;
 
   const durationMinutes =
     startAtDate && endAtDate
@@ -148,7 +152,9 @@ export function CreateSitterRequestModal({
     } catch (err) {
       console.error("Failed to create sitter request:", err);
       setError(
-        err instanceof Error ? err.message : "Something went wrong. Please try again.",
+        err instanceof Error
+          ? err.message
+          : "Something went wrong. Please try again.",
       );
     } finally {
       setBusy(false);
@@ -216,10 +222,20 @@ export function CreateSitterRequestModal({
       lead="Share your pet's routine and exactly what kind of help you need."
       footer={
         <>
-          <Button type="button" variant="secondary" onClick={handleClose} disabled={busy}>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={handleClose}
+            disabled={busy}
+          >
             Cancel
           </Button>
-          <Button type="submit" form={FORM_ID} loading={busy} disabled={!canSubmit}>
+          <Button
+            type="submit"
+            form={FORM_ID}
+            loading={busy}
+            disabled={!canSubmit}
+          >
             Post sitter request
             <ArrowRight size={18} aria-hidden="true" />
           </Button>
@@ -234,11 +250,14 @@ export function CreateSitterRequestModal({
         {/* 1. Choose your pet */}
         <section className="border-b border-line pb-6">
           <span className={sectionTitleClass}>1. Choose your pets</span>
-          <p className="-mt-3 mb-4 text-[13px] text-muted">Pick up to {MAX_PETS} pets.</p>
+          <p className="-mt-3 mb-4 text-[13px] text-muted">
+            Pick up to {MAX_PETS} pets.
+          </p>
 
           {pets.length === 0 ? (
             <p className="text-sm text-muted">
-              You don&apos;t have any pets yet. Add a pet first to post a request.
+              You don&apos;t have any pets yet. Add a pet first to post a
+              request.
             </p>
           ) : (
             <div
@@ -264,10 +283,14 @@ export function CreateSitterRequestModal({
                     role="checkbox"
                     aria-checked={isSelected}
                     disabled={isFull}
-                    title={isFull ? `You can pick up to ${MAX_PETS} pets` : undefined}
+                    title={
+                      isFull ? `You can pick up to ${MAX_PETS} pets` : undefined
+                    }
                     onClick={() =>
                       setSelectedPetIds((ids) =>
-                        isSelected ? ids.filter((id) => id !== pet.id) : [...ids, pet.id],
+                        isSelected
+                          ? ids.filter((id) => id !== pet.id)
+                          : [...ids, pet.id],
                       )
                     }
                     className={`relative flex h-full items-center gap-3.5 p-3.5 rounded-16 border-2 text-left transition-all focus-visible:shadow-focus focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${
@@ -293,8 +316,12 @@ export function CreateSitterRequestModal({
                     </div>
 
                     <div className="flex-1 min-w-0 pr-6">
-                      <h3 className="font-semibold text-brown text-base truncate">{pet.name}</h3>
-                      <p className="mt-0.5 text-[13px] leading-relaxed text-muted">{info}</p>
+                      <h3 className="font-semibold text-brown text-base truncate">
+                        {pet.name}
+                      </h3>
+                      <p className="mt-0.5 text-[13px] leading-relaxed text-muted">
+                        {info}
+                      </p>
                     </div>
 
                     {isSelected && (
@@ -353,7 +380,8 @@ export function CreateSitterRequestModal({
 
             <div>
               <label htmlFor="sitter-start" className={labelClass}>
-                Start time {multiDay && <span className="text-muted">(optional)</span>}
+                Start time{" "}
+                {multiDay && <span className="text-muted">(optional)</span>}
               </label>
               <input
                 id="sitter-start"
@@ -367,7 +395,8 @@ export function CreateSitterRequestModal({
 
             <div>
               <label htmlFor="sitter-end" className={labelClass}>
-                End time {multiDay && <span className="text-muted">(optional)</span>}
+                End time{" "}
+                {multiDay && <span className="text-muted">(optional)</span>}
               </label>
               <input
                 id="sitter-end"

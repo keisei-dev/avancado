@@ -1,12 +1,12 @@
-'use server';
+"use server";
 
-import { ApplyStatus, RequestStatus } from '@/generated/prisma/client';
-import { assertNotAdmin } from '@/lib/auth/admin';
-import { getCurrentMember } from '@/lib/auth/member';
-import { createNotification } from '@/lib/notifications/create';
-import { prisma } from '@/lib/prisma/client';
-import { petNamesSelect, requestPetNames } from '@/lib/sitter-board/pets';
-import { revalidatePath } from 'next/cache';
+import { ApplyStatus, RequestStatus } from "@/generated/prisma/client";
+import { assertNotAdmin } from "@/lib/auth/admin";
+import { getCurrentMember } from "@/lib/auth/member";
+import { createNotification } from "@/lib/notifications/create";
+import { prisma } from "@/lib/prisma/client";
+import { petNamesSelect, requestPetNames } from "@/lib/sitter-board/pets";
+import { revalidatePath } from "next/cache";
 
 export async function getSitterRequestDetail(requestId: string) {
   try {
@@ -17,7 +17,7 @@ export async function getSitterRequestDetail(requestId: string) {
         pets: { include: { pet: true } },
         author: true,
         applications: {
-          orderBy: { createdAt: 'asc' },
+          orderBy: { createdAt: "asc" },
           include: {
             applicant: true,
           },
@@ -26,13 +26,13 @@ export async function getSitterRequestDetail(requestId: string) {
     });
 
     if (!request || request.status === RequestStatus.HIDDEN) {
-      return { success: false, error: 'Sitter request not found.' };
+      return { success: false, error: "Sitter request not found." };
     }
 
     return { success: true, data: request };
   } catch (error) {
-    console.error('Failed to fetch sitter request detail:', error);
-    return { success: false, error: 'Failed to fetch sitter request detail.' };
+    console.error("Failed to fetch sitter request detail:", error);
+    return { success: false, error: "Failed to fetch sitter request detail." };
   }
 }
 
@@ -42,7 +42,7 @@ async function getMyRequest(requestId: string) {
   if (blocked) return { error: blocked };
 
   const member = await getCurrentMember();
-  if (!member) return { error: 'Please log in.' };
+  if (!member) return { error: "Please log in." };
 
   const request = await prisma.sitterRequest.findUnique({
     where: { id: requestId },
@@ -55,16 +55,17 @@ async function getMyRequest(requestId: string) {
     },
   });
   if (!request || request.status === RequestStatus.HIDDEN) {
-    return { error: 'This request could not be found.' };
+    return { error: "This request could not be found." };
   }
-  if (request.authorId !== member.id) return { error: 'This is not your request.' };
+  if (request.authorId !== member.id)
+    return { error: "This is not your request." };
 
   return { member, request };
 }
 
 function refresh(requestId: string) {
   revalidatePath(`/sitter-board/${requestId}`);
-  revalidatePath('/sitter-board');
+  revalidatePath("/sitter-board");
 }
 
 export async function selectSitter(requestId: string, applicationId: string) {
@@ -74,11 +75,14 @@ export async function selectSitter(requestId: string, applicationId: string) {
     const { member, request } = found;
 
     if (request.status !== RequestStatus.OPEN) {
-      return { success: false, error: 'This request is no longer open.' };
+      return { success: false, error: "This request is no longer open." };
     }
     const chosen = request.applications.find((a) => a.id === applicationId);
     if (!chosen || chosen.status !== ApplyStatus.PENDING) {
-      return { success: false, error: 'This applicant can no longer be selected.' };
+      return {
+        success: false,
+        error: "This applicant can no longer be selected.",
+      };
     }
 
     // updateMany with status OPEN stops two picks from both going through
@@ -94,7 +98,8 @@ export async function selectSitter(requestId: string, applicationId: string) {
       });
       return true;
     });
-    if (!matched) return { success: false, error: 'This request is no longer open.' };
+    if (!matched)
+      return { success: false, error: "This request is no longer open." };
 
     const others = request.applications.filter(
       (a) => a.id !== chosen.id && a.status === ApplyStatus.PENDING,
@@ -102,7 +107,7 @@ export async function selectSitter(requestId: string, applicationId: string) {
     await Promise.all([
       createNotification({
         userId: chosen.applicantId,
-        type: 'APPLICATION_ACCEPTED',
+        type: "APPLICATION_ACCEPTED",
         requestId: request.id,
         actorName: member.name,
         petName: requestPetNames(request),
@@ -110,7 +115,7 @@ export async function selectSitter(requestId: string, applicationId: string) {
       ...others.map((a) =>
         createNotification({
           userId: a.applicantId,
-          type: 'APPLICATION_REJECTED',
+          type: "APPLICATION_REJECTED",
           requestId: request.id,
           actorName: member.name,
           petName: requestPetNames(request),
@@ -121,8 +126,8 @@ export async function selectSitter(requestId: string, applicationId: string) {
     refresh(request.id);
     return { success: true };
   } catch (error) {
-    console.error('Failed to select sitter:', error);
-    return { success: false, error: 'Failed to select this sitter.' };
+    console.error("Failed to select sitter:", error);
+    return { success: false, error: "Failed to select this sitter." };
   }
 }
 
@@ -132,9 +137,11 @@ export async function cancelMatch(requestId: string) {
     if (!found.request) return { success: false, error: found.error };
     const { member, request } = found;
 
-    const accepted = request.applications.find((a) => a.status === ApplyStatus.ACCEPTED);
+    const accepted = request.applications.find(
+      (a) => a.status === ApplyStatus.ACCEPTED,
+    );
     if (request.status !== RequestStatus.MATCHED || !accepted) {
-      return { success: false, error: 'This request is not matched.' };
+      return { success: false, error: "This request is not matched." };
     }
 
     // Only the cancelled sitter stays blocked; others can be picked again
@@ -154,11 +161,12 @@ export async function cancelMatch(requestId: string) {
       });
       return true;
     });
-    if (!reopened) return { success: false, error: 'This request is not matched.' };
+    if (!reopened)
+      return { success: false, error: "This request is not matched." };
 
     await createNotification({
       userId: accepted.applicantId,
-      type: 'MATCH_CANCELLED',
+      type: "MATCH_CANCELLED",
       requestId: request.id,
       actorName: member.name,
       petName: requestPetNames(request),
@@ -167,39 +175,56 @@ export async function cancelMatch(requestId: string) {
     refresh(request.id);
     return { success: true };
   } catch (error) {
-    console.error('Failed to cancel match:', error);
-    return { success: false, error: 'Failed to cancel the match.' };
+    console.error("Failed to cancel match:", error);
+    return { success: false, error: "Failed to cancel the match." };
   }
 }
 
 // Marks a matched request as done and saves the owner's review of the sitter
-export async function reviewSitter(input: { requestId: string; rating: number; comment: string }) {
+export async function reviewSitter(input: {
+  requestId: string;
+  rating: number;
+  comment: string;
+}) {
   try {
     const found = await getMyRequest(input.requestId);
     if (!found.request) return { success: false, error: found.error };
     const { member, request } = found;
 
-    if (!Number.isInteger(input.rating) || input.rating < 1 || input.rating > 5) {
-      return { success: false, error: 'Choose a rating from 1 to 5.' };
+    if (
+      !Number.isInteger(input.rating) ||
+      input.rating < 1 ||
+      input.rating > 5
+    ) {
+      return { success: false, error: "Choose a rating from 1 to 5." };
     }
     const comment = input.comment.trim();
     if (comment.length > 1000) {
-      return { success: false, error: 'Keep your review under 1000 characters.' };
+      return {
+        success: false,
+        error: "Keep your review under 1000 characters.",
+      };
     }
 
-    const accepted = request.applications.find((a) => a.status === ApplyStatus.ACCEPTED);
+    const accepted = request.applications.find(
+      (a) => a.status === ApplyStatus.ACCEPTED,
+    );
     if (
       !accepted ||
-      (request.status !== RequestStatus.MATCHED && request.status !== RequestStatus.DONE)
+      (request.status !== RequestStatus.MATCHED &&
+        request.status !== RequestStatus.DONE)
     ) {
-      return { success: false, error: 'There is no sitter to review yet.' };
+      return { success: false, error: "There is no sitter to review yet." };
     }
 
     const existing = await prisma.review.findUnique({
-      where: { requestId_reviewerId: { requestId: request.id, reviewerId: member.id } },
+      where: {
+        requestId_reviewerId: { requestId: request.id, reviewerId: member.id },
+      },
       select: { id: true },
     });
-    if (existing) return { success: false, error: "You've already reviewed this sitting." };
+    if (existing)
+      return { success: false, error: "You've already reviewed this sitting." };
 
     const finishing = request.status === RequestStatus.MATCHED;
     await prisma.$transaction([
@@ -225,7 +250,7 @@ export async function reviewSitter(input: { requestId: string; rating: number; c
     if (finishing) {
       await createNotification({
         userId: accepted.applicantId,
-        type: 'REQUEST_COMPLETED',
+        type: "REQUEST_COMPLETED",
         requestId: request.id,
         actorName: member.name,
         petName: requestPetNames(request),
@@ -235,8 +260,8 @@ export async function reviewSitter(input: { requestId: string; rating: number; c
     refresh(request.id);
     return { success: true, finished: finishing };
   } catch (error) {
-    console.error('Failed to review sitter:', error);
-    return { success: false, error: 'Failed to post your review.' };
+    console.error("Failed to review sitter:", error);
+    return { success: false, error: "Failed to post your review." };
   }
 }
 
@@ -248,7 +273,7 @@ export async function deleteSitterRequest(requestId: string) {
     const { member, request } = found;
 
     if (request.status === RequestStatus.CANCELLED) {
-      return { success: false, error: 'This request was already deleted.' };
+      return { success: false, error: "This request was already deleted." };
     }
 
     await prisma.sitterRequest.update({
@@ -256,11 +281,13 @@ export async function deleteSitterRequest(requestId: string) {
       data: { status: RequestStatus.CANCELLED },
     });
 
-    const accepted = request.applications.find((a) => a.status === ApplyStatus.ACCEPTED);
+    const accepted = request.applications.find(
+      (a) => a.status === ApplyStatus.ACCEPTED,
+    );
     if (request.status === RequestStatus.MATCHED && accepted) {
       await createNotification({
         userId: accepted.applicantId,
-        type: 'MATCH_CANCELLED',
+        type: "MATCH_CANCELLED",
         requestId: request.id,
         actorName: member.name,
         petName: requestPetNames(request),
@@ -270,7 +297,7 @@ export async function deleteSitterRequest(requestId: string) {
     refresh(request.id);
     return { success: true };
   } catch (error) {
-    console.error('Failed to delete sitter request:', error);
-    return { success: false, error: 'Failed to delete sitter request.' };
+    console.error("Failed to delete sitter request:", error);
+    return { success: false, error: "Failed to delete sitter request." };
   }
 }

@@ -1,13 +1,13 @@
-import { Suspense } from 'react';
-import { prisma } from '@/lib/prisma/client';
-import { MapExplorer } from '@/components/map/map-explorer';
+import { Suspense } from "react";
+import { prisma } from "@/lib/prisma/client";
+import { MapExplorer } from "@/components/map/map-explorer";
 
 async function MapContent() {
   const [categories, rawPlaces] = await Promise.all([
-    prisma.placeCategory.findMany({ orderBy: { sortOrder: 'asc' } }),
+    prisma.placeCategory.findMany({ orderBy: { sortOrder: "asc" } }),
     prisma.place.findMany({
-      where: { status: 'ACTIVE' },
-      orderBy: { name: 'asc' },
+      where: { status: "ACTIVE" },
+      orderBy: { name: "asc" },
       include: { category: true },
     }),
   ]);
@@ -34,7 +34,13 @@ async function MapContent() {
 export default function MapPage() {
   return (
     <Suspense
-      fallback={<div className="flex-1 animate-pulse bg-cream" role="status" aria-label="Loading map" />}
+      fallback={
+        <div
+          className="flex-1 animate-pulse bg-cream"
+          role="status"
+          aria-label="Loading map"
+        />
+      }
     >
       <MapContent />
     </Suspense>

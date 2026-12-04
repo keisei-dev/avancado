@@ -4,7 +4,6 @@ import { IconButton } from "@/components/ui/button";
 import { Menu } from "@/components/ui/menu";
 import { EllipsisVertical, SquarePen, Trash } from "lucide-react";
 
-
 export function MenuDemo() {
   return (
     <Menu
@@ -20,7 +19,12 @@ export function MenuDemo() {
           onClick: () => alert("Edit clicked"),
           isDanger: false,
         },
-        { label: "Delete", icon: <Trash size={16} />, onClick: () => alert("Delete clicked"), isDanger: true },
+        {
+          label: "Delete",
+          icon: <Trash size={16} />,
+          onClick: () => alert("Delete clicked"),
+          isDanger: true,
+        },
       ]}
     />
   );

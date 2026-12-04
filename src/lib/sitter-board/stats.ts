@@ -1,7 +1,11 @@
-import 'server-only';
+import "server-only";
 
-import { ApplyStatus, RequestStatus, ReviewStatus } from '@/generated/prisma/client';
-import { prisma } from '@/lib/prisma/client';
+import {
+  ApplyStatus,
+  RequestStatus,
+  ReviewStatus,
+} from "@/generated/prisma/client";
+import { prisma } from "@/lib/prisma/client";
 
 export type SitterStats = {
   sits: number;
@@ -10,13 +14,15 @@ export type SitterStats = {
 };
 
 // Completed sits and average rating for each user
-export async function getSitterStats(userIds: string[]): Promise<Record<string, SitterStats>> {
+export async function getSitterStats(
+  userIds: string[],
+): Promise<Record<string, SitterStats>> {
   const ids = [...new Set(userIds)];
   if (ids.length === 0) return {};
 
   const [sits, reviews] = await Promise.all([
     prisma.sitterApply.groupBy({
-      by: ['applicantId'],
+      by: ["applicantId"],
       where: {
         applicantId: { in: ids },
         status: ApplyStatus.ACCEPTED,

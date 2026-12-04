@@ -1,8 +1,12 @@
 import { prisma } from "@/lib/prisma/client";
 
-export type VerificationStatus = "unverified" | "pending" | "verified" | "rejected";
+export type VerificationStatus =
+  "unverified" | "pending" | "verified" | "rejected";
 
-export async function getVerificationStatus(userId: string, isVerified: boolean) {
+export async function getVerificationStatus(
+  userId: string,
+  isVerified: boolean,
+) {
   const latest = await prisma.idVerification.findFirst({
     where: { userId },
     orderBy: { submittedAt: "desc" },

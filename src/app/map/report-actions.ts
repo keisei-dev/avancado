@@ -16,7 +16,9 @@ const UUID_PATTERN =
 
 export type ReportPlaceResult = { ok: true } | { ok: false; error: string };
 
-export async function reportPlace(formData: FormData): Promise<ReportPlaceResult> {
+export async function reportPlace(
+  formData: FormData,
+): Promise<ReportPlaceResult> {
   const blocked = await assertNotAdmin();
   if (blocked) {
     return { ok: false, error: blocked };
@@ -41,7 +43,10 @@ export async function reportPlace(formData: FormData): Promise<ReportPlaceResult
   if (reason === "Other") {
     if (!details) return { ok: false, error: "Tell us what is wrong." };
     if (details.length > OTHER_DETAILS_MAX) {
-      return { ok: false, error: `Keep it under ${OTHER_DETAILS_MAX} characters.` };
+      return {
+        ok: false,
+        error: `Keep it under ${OTHER_DETAILS_MAX} characters.`,
+      };
     }
   }
   const savedReason = reason === "Other" ? otherReason(details) : reason;
@@ -63,7 +68,12 @@ export async function reportPlace(formData: FormData): Promise<ReportPlaceResult
   }
 
   await prisma.report.create({
-    data: { reporterId: member.id, placeId, reason: savedReason, status: ReportStatus.OPEN },
+    data: {
+      reporterId: member.id,
+      placeId,
+      reason: savedReason,
+      status: ReportStatus.OPEN,
+    },
   });
 
   revalidatePath("/admin");

@@ -18,10 +18,10 @@ export default function SittingReview({
 }: SittingReviewCardProps) {
   const date = createdAt
     ? new Date(createdAt).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    })
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      })
     : null;
 
   return (
@@ -35,7 +35,6 @@ export default function SittingReview({
             {date && <small className="text-xs text-muted">{date}</small>}
           </div>
         </div>
-
       </div>
       <p className="text-sm text-brown-2">&ldquo;{comment}&rdquo;</p>
     </div>
