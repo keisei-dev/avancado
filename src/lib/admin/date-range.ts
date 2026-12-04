@@ -44,9 +44,7 @@ export function parseCustomRange(
   return { from, to };
 }
 
-export function parseAdminTimeRange(
-  value: string | undefined,
-): AdminTimeRange {
+export function parseAdminTimeRange(value: string | undefined): AdminTimeRange {
   if (value && ADMIN_TIME_RANGES.includes(value as AdminTimeRange)) {
     return value as AdminTimeRange;
   }
@@ -134,9 +132,7 @@ export const DASHBOARD_RANGES = ["week", "month", "custom"] as const;
 
 export type DashboardRange = (typeof DASHBOARD_RANGES)[number];
 
-export function parseDashboardRange(
-  value: string | undefined,
-): DashboardRange {
+export function parseDashboardRange(value: string | undefined): DashboardRange {
   if (value === "month" || value === "custom" || value === "week") {
     return value;
   }

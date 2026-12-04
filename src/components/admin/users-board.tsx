@@ -12,10 +12,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { AccountStatus } from "@/generated/prisma/client";
-import {
-  hideUser,
-  restoreUser,
-} from "@/app/admin/(protected)/users/actions";
+import { hideUser, restoreUser } from "@/app/admin/(protected)/users/actions";
 import {
   DeleteUserButton,
   ReviewDocumentButton,

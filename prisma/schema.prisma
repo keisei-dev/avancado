@@ -105,6 +105,8 @@ enum NotificationType {
   NEW_MESSAGE
   MATCH_CANCELLED
   APPLICATION_WITHDRAWN
+  NEW_REVIEW
+  CONTENT_HIDDEN
 }
 
 enum ConversationType {
@@ -130,9 +132,9 @@ model User {
   accountStatus       AccountStatus @default(ACTIVE)
   isVerified          Boolean       @default(false)
   areaName            String? // Neighbourhood only, e.g. Kitsilano.
-  bio                 String? 
+  bio                 String?
   sittingExperience   String?
-  careSpecies         Species[] @default([]) // Animals the member can care for.
+  careSpecies         Species[]     @default([]) // Animals the member can care for.
   certificateName     String?
   certificateIssuedBy String?
   termsAcceptedAt     DateTime      @db.Timestamptz
@@ -157,6 +159,7 @@ model User {
   reportsAgainst           Report[]                  @relation("ReportedUser")
   reportsHandled           Report[]                  @relation("ReportHandler")
   notifications            Notification[]
+  mutedNotificationTypes   NotificationType[]        @default([]) // Empty = all on.
   conversationsStarted     Conversation[]
   conversationParticipants ConversationParticipant[]
   messagesSent             Message[]

@@ -8,8 +8,12 @@ export function daysSince(date: Date) {
 
 export function updatedLabel(date: Date) {
   const days = daysSince(date);
-  if (days <= 0) return 'today';
-  if (days === 1) return 'yesterday';
+  if (days <= 0) return "today";
+  if (days === 1) return "yesterday";
   if (days < 14) return `${days} days ago`;
-  return date.toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' });
+  return date.toLocaleDateString("en-CA", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 }

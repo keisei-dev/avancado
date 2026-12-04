@@ -1,29 +1,29 @@
-'use client';
+"use client";
 
-import { useEffect, useMemo, useState } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
-import { Search, Plus, Heart } from 'lucide-react';
+import { useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { Search, Plus, Heart } from "lucide-react";
 import {
   getSitterBoard,
   getMyPetsForSitter,
   createSitterRequest,
-} from '@/app/sitter-board/actions';
-import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/ui/empty-state';
+} from "@/app/sitter-board/actions";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   CreateSitterRequestModal,
   type PetOption,
-} from '@/components/sitter-board/create-request-modal';
+} from "@/components/sitter-board/create-request-modal";
 import {
   RequestCard,
   applicationStage,
   type BoardRequest,
   type SitterStatsMap,
-} from '@/components/sitter-board/request-card';
-import { Toast } from '@/components/ui/toast';
-import { requestPets } from '@/lib/sitter-board/pets';
+} from "@/components/sitter-board/request-card";
+import { Toast } from "@/components/ui/toast";
+import { requestPets } from "@/lib/sitter-board/pets";
 
-export type SitterBoardTab = 'all' | 'mine' | 'applied';
+export type SitterBoardTab = "all" | "mine" | "applied";
 
 type BoardData = {
   memberId: string | null;
@@ -34,43 +34,70 @@ type BoardData = {
 };
 
 const TABS: { key: SitterBoardTab; label: string; href: string }[] = [
-  { key: 'all', label: 'All requests', href: '/sitter-board' },
-  { key: 'mine', label: 'My requests', href: '/sitter-board/my-requests' },
-  { key: 'applied', label: 'Applied', href: '/sitter-board/applied' },
+  { key: "all", label: "All requests", href: "/sitter-board" },
+  { key: "mine", label: "My requests", href: "/sitter-board/my-requests" },
+  { key: "applied", label: "Applied", href: "/sitter-board/applied" },
 ];
 
-type FilterTab = Exclude<SitterBoardTab, 'all'>;
+type FilterTab = Exclude<SitterBoardTab, "all">;
 
-const STATUS_FILTERS: Record<FilterTab, { label: string; options: { key: string; label: string }[] }> = {
+const STATUS_FILTERS: Record<
+  FilterTab,
+  { label: string; options: { key: string; label: string }[] }
+> = {
   mine: {
-    label: 'Request status',
+    label: "Request status",
     options: [
-      { key: 'OPEN', label: 'Open' },
-      { key: 'MATCHED', label: 'Matched' },
-      { key: 'DONE', label: 'Done' },
+      { key: "OPEN", label: "Open" },
+      { key: "MATCHED", label: "Matched" },
+      { key: "DONE", label: "Done" },
     ],
   },
   applied: {
-    label: 'Application status',
+    label: "Application status",
     options: [
-      { key: 'APPLIED', label: 'Applied' },
-      { key: 'MATCHED', label: 'Matched' },
-      { key: 'DONE', label: 'Done' },
+      { key: "APPLIED", label: "Applied" },
+      { key: "MATCHED", label: "Matched" },
+      { key: "DONE", label: "Done" },
     ],
   },
 };
 
 const EMPTY_COPY: Record<string, [string, string]> = {
-  all: ['No open requests', 'Check back soon. New requests from neighbours appear here.'],
-  'mine-OPEN': ['No open requests', 'Post a request and neighbours can offer to help.'],
-  'mine-MATCHED': ['No matched requests', 'Requests move here after you confirm a sitter.'],
-  'mine-DONE': ['No completed requests', 'Finished sittings appear here so you can leave a review.'],
-  'applied-APPLIED': ['No pending applications', 'Browse All requests to offer your help.'],
-  'applied-MATCHED': ['No matches yet', 'When an owner picks you, the request appears here.'],
-  'applied-DONE': ['No completed sittings', 'Finished sittings appear here for mutual reviews.'],
+  all: [
+    "No open requests",
+    "Check back soon. New requests from neighbours appear here.",
+  ],
+  "mine-OPEN": [
+    "No open requests",
+    "Post a request and neighbours can offer to help.",
+  ],
+  "mine-MATCHED": [
+    "No matched requests",
+    "Requests move here after you confirm a sitter.",
+  ],
+  "mine-DONE": [
+    "No completed requests",
+    "Finished sittings appear here so you can leave a review.",
+  ],
+  "applied-APPLIED": [
+    "No pending applications",
+    "Browse All requests to offer your help.",
+  ],
+  "applied-MATCHED": [
+    "No matches yet",
+    "When an owner picks you, the request appears here.",
+  ],
+  "applied-DONE": [
+    "No completed sittings",
+    "Finished sittings appear here for mutual reviews.",
+  ],
 };
 
-function tabFromPath(pathname: string, fallback: SitterBoardTab): SitterBoardTab {
+function tabFromPath(
+  pathname: string,
+  fallback: SitterBoardTab,
+): SitterBoardTab {
   return TABS.find((t) => t.href === pathname)?.key ?? fallback;
 }
 
@@ -81,21 +108,27 @@ export function SitterBoardView({ tab: initialTab }: { tab: SitterBoardTab }) {
   const [board, setBoard] = useState<BoardData | null>(null);
   const [pets, setPets] = useState<PetOption[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [query, setQuery] = useState('');
-  const [statusFilters, setStatusFilters] = useState<Record<FilterTab, string>>({
-    mine: 'OPEN',
-    applied: 'APPLIED',
-  });
-  const statusFilter = tab === 'all' ? null : statusFilters[tab];
+  const [query, setQuery] = useState("");
+  const [statusFilters, setStatusFilters] = useState<Record<FilterTab, string>>(
+    {
+      mine: "OPEN",
+      applied: "APPLIED",
+    },
+  );
+  const statusFilter = tab === "all" ? null : statusFilters[tab];
 
-  const applyBoardResult = (result: Awaited<ReturnType<typeof getSitterBoard>>) => {
+  const applyBoardResult = (
+    result: Awaited<ReturnType<typeof getSitterBoard>>,
+  ) => {
     if (result.success && result.data) setBoard(result.data);
-    else setError(result.error || 'An error occurred while loading data.');
+    else setError(result.error || "An error occurred while loading data.");
   };
 
   const loadBoard = async () => applyBoardResult(await getSitterBoard());
   // New id each time so the same message can show again
-  const [notice, setNotice] = useState<{ id: number; text: string } | null>(null);
+  const [notice, setNotice] = useState<{ id: number; text: string } | null>(
+    null,
+  );
   const showNotice = (text: string) => setNotice({ id: Date.now(), text });
 
   const onCardChanged = (message: string) => {
@@ -108,13 +141,13 @@ export function SitterBoardView({ tab: initialTab }: { tab: SitterBoardTab }) {
       applyBoardResult(result);
       // e.g. /sitter-board/my-requests?status=MATCHED or ?deleted=1
       const params = new URLSearchParams(window.location.search);
-      const status = params.get('status');
+      const status = params.get("status");
       if (status && STATUS_FILTERS.mine.options.some((o) => o.key === status)) {
         setStatusFilters((prev) => ({ ...prev, mine: status }));
       }
-      if (params.has('deleted')) {
-        setNotice({ id: Date.now(), text: 'Your sitter request was deleted.' });
-        window.history.replaceState(null, '', window.location.pathname);
+      if (params.has("deleted")) {
+        setNotice({ id: Date.now(), text: "Your sitter request was deleted." });
+        window.history.replaceState(null, "", window.location.pathname);
       }
     });
     getMyPetsForSitter().then((result) => {
@@ -126,30 +159,44 @@ export function SitterBoardView({ tab: initialTab }: { tab: SitterBoardTab }) {
     if (!board) return [];
     const q = query.trim().toLowerCase();
     return board[tab].filter((req) => {
-      if (tab === 'mine' && req.status !== statusFilter) return false;
-      if (tab === 'applied' && applicationStage(req, board.memberId) !== statusFilter) {
+      if (tab === "mine" && req.status !== statusFilter) return false;
+      if (
+        tab === "applied" &&
+        applicationStage(req, board.memberId) !== statusFilter
+      ) {
         return false;
       }
       if (!q) return true;
       const pets = req.pet ? requestPets(req.pet, req.pets) : [];
-      return [req.title, req.areaName, ...pets.flatMap((pet) => [pet.name, pet.breed])]
+      return [
+        req.title,
+        req.areaName,
+        ...pets.flatMap((pet) => [pet.name, pet.breed]),
+      ]
         .filter(Boolean)
         .some((text) => text!.toLowerCase().includes(q));
     });
   }, [board, tab, query, statusFilter]);
 
   const tabCount = (key: SitterBoardTab) => {
-    if (!board) return '–';
-    if (key === 'applied') {
-      return board.applied.filter((req) => applicationStage(req, board.memberId) !== null).length;
+    if (!board) return "–";
+    if (key === "applied") {
+      return board.applied.filter(
+        (req) => applicationStage(req, board.memberId) !== null,
+      ).length;
     }
     return board[key].length;
   };
 
-  const switchTab = (event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+  const switchTab = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    href: string,
+  ) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0)
+      return;
     event.preventDefault();
-    if (href !== window.location.pathname) window.history.pushState(null, '', href);
+    if (href !== window.location.pathname)
+      window.history.pushState(null, "", href);
   };
 
   return (
@@ -184,15 +231,17 @@ export function SitterBoardView({ tab: initialTab }: { tab: SitterBoardTab }) {
               key={key}
               href={href}
               onClick={(event) => switchTab(event, href)}
-              aria-current={active ? 'page' : undefined}
+              aria-current={active ? "page" : undefined}
               className={`inline-flex min-h-[38px] shrink-0 items-center gap-[7px] px-4 rounded-full text-sm font-semibold whitespace-nowrap transition-colors ${
-                active ? 'bg-white text-brown shadow-xs' : 'text-brown-2 hover:text-brown'
+                active
+                  ? "bg-white text-brown shadow-xs"
+                  : "text-brown-2 hover:text-brown"
               }`}
             >
               {label}
               <span
                 className={`inline-grid h-5 min-w-[22px] place-items-center rounded-full px-[7px] text-[11px] font-semibold ${
-                  active ? 'bg-sage text-olive-dark' : 'bg-white/70 text-muted'
+                  active ? "bg-sage text-olive-dark" : "bg-white/70 text-muted"
                 }`}
               >
                 {tabCount(key)}
@@ -216,9 +265,11 @@ export function SitterBoardView({ tab: initialTab }: { tab: SitterBoardTab }) {
         />
       </div>
 
-      {tab !== 'all' && (
+      {tab !== "all" && (
         <div className="mb-8 flex flex-wrap items-center gap-2">
-          <span className="text-sm text-muted mr-1">{STATUS_FILTERS[tab].label}</span>
+          <span className="text-sm text-muted mr-1">
+            {STATUS_FILTERS[tab].label}
+          </span>
           {STATUS_FILTERS[tab].options.map(({ key, label }) => {
             const active = key === statusFilter;
             return (
@@ -226,11 +277,13 @@ export function SitterBoardView({ tab: initialTab }: { tab: SitterBoardTab }) {
                 key={key}
                 type="button"
                 aria-pressed={active}
-                onClick={() => setStatusFilters((prev) => ({ ...prev, [tab]: key }))}
+                onClick={() =>
+                  setStatusFilters((prev) => ({ ...prev, [tab]: key }))
+                }
                 className={`px-4 py-1.5 rounded-full text-sm font-medium border transition-colors ${
                   active
-                    ? 'bg-olive-dark border-olive-dark text-white'
-                    : 'bg-white border-line-strong text-brown hover:border-beige'
+                    ? "bg-olive-dark border-olive-dark text-white"
+                    : "bg-white border-line-strong text-brown hover:border-beige"
                 }`}
               >
                 {label}
@@ -258,8 +311,12 @@ export function SitterBoardView({ tab: initialTab }: { tab: SitterBoardTab }) {
           <EmptyState
             className="md:col-span-2"
             icon={<Heart size={22} />}
-            title={EMPTY_COPY[tab === 'all' ? 'all' : `${tab}-${statusFilter}`][0]}
-            text={EMPTY_COPY[tab === 'all' ? 'all' : `${tab}-${statusFilter}`][1]}
+            title={
+              EMPTY_COPY[tab === "all" ? "all" : `${tab}-${statusFilter}`][0]
+            }
+            text={
+              EMPTY_COPY[tab === "all" ? "all" : `${tab}-${statusFilter}`][1]
+            }
           />
         ) : (
           visibleRequests.map((req) => (
@@ -285,8 +342,8 @@ export function SitterBoardView({ tab: initialTab }: { tab: SitterBoardTab }) {
             if (!result.success) throw new Error(result.error);
             await loadBoard();
           }}
-          onViewBoard={() => router.push('/sitter-board')}
-          onViewMyRequest={() => router.push('/sitter-board/my-requests')}
+          onViewBoard={() => router.push("/sitter-board")}
+          onViewMyRequest={() => router.push("/sitter-board/my-requests")}
         />
       )}
 

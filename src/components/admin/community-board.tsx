@@ -294,7 +294,10 @@ export function CommunityBoard({
                             ) : null}
                             {hidden ? (
                               <span
-                                className={cn(PILL_BADGE, "bg-cream text-muted")}
+                                className={cn(
+                                  PILL_BADGE,
+                                  "bg-cream text-muted",
+                                )}
                               >
                                 Hidden
                               </span>

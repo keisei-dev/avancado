@@ -1,6 +1,6 @@
-import Image from 'next/image';
-import { Cat, Dog } from 'lucide-react';
-import type { Species } from '@/generated/prisma/client';
+import Image from "next/image";
+import { Cat, Dog } from "lucide-react";
+import type { Species } from "@/generated/prisma/client";
 
 export function PetAvatars({
   pets,
@@ -18,7 +18,13 @@ export function PetAvatars({
           className="relative inline-block shrink-0 overflow-hidden rounded-full bg-ivory ring-2 ring-white"
         >
           {pet.imageUrl && (
-            <Image src={pet.imageUrl} alt="" fill sizes={`${size}px`} className="object-cover" />
+            <Image
+              src={pet.imageUrl}
+              alt=""
+              fill
+              sizes={`${size}px`}
+              className="object-cover"
+            />
           )}
         </span>
       ))}
@@ -27,8 +33,8 @@ export function PetAvatars({
 }
 
 const SPECIES = [
-  { key: 'DOG', Icon: Dog, one: 'dog', many: 'dogs' },
-  { key: 'CAT', Icon: Cat, one: 'cat', many: 'cats' },
+  { key: "DOG", Icon: Dog, one: "dog", many: "dogs" },
+  { key: "CAT", Icon: Cat, one: "cat", many: "cats" },
 ] as const;
 
 // "2 cats", or just the icon and the number when compact

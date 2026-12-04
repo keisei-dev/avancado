@@ -322,26 +322,33 @@ export async function getAdminSitterRequestList(
   };
   const where = { ...scoped, ...filterWhere(filter) };
 
-  const [total, allCount, reportedCount, openCount, matchedCount, doneCount, hiddenCount] =
-    await Promise.all([
-      prisma.sitterRequest.count({ where }),
-      prisma.sitterRequest.count({ where: scoped }),
-      prisma.sitterRequest.count({
-        where: { ...scoped, ...filterWhere("reported") },
-      }),
-      prisma.sitterRequest.count({
-        where: { ...scoped, ...filterWhere("open") },
-      }),
-      prisma.sitterRequest.count({
-        where: { ...scoped, ...filterWhere("matched") },
-      }),
-      prisma.sitterRequest.count({
-        where: { ...scoped, ...filterWhere("done") },
-      }),
-      prisma.sitterRequest.count({
-        where: { ...scoped, ...filterWhere("hidden") },
-      }),
-    ]);
+  const [
+    total,
+    allCount,
+    reportedCount,
+    openCount,
+    matchedCount,
+    doneCount,
+    hiddenCount,
+  ] = await Promise.all([
+    prisma.sitterRequest.count({ where }),
+    prisma.sitterRequest.count({ where: scoped }),
+    prisma.sitterRequest.count({
+      where: { ...scoped, ...filterWhere("reported") },
+    }),
+    prisma.sitterRequest.count({
+      where: { ...scoped, ...filterWhere("open") },
+    }),
+    prisma.sitterRequest.count({
+      where: { ...scoped, ...filterWhere("matched") },
+    }),
+    prisma.sitterRequest.count({
+      where: { ...scoped, ...filterWhere("done") },
+    }),
+    prisma.sitterRequest.count({
+      where: { ...scoped, ...filterWhere("hidden") },
+    }),
+  ]);
 
   const pageCount = Math.max(1, Math.ceil(total / perPage));
   const page = Math.min(requestedPage, pageCount);

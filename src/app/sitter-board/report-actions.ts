@@ -44,7 +44,10 @@ export async function reportSitterRequest(
   if (reason === "Other") {
     if (!details) return { ok: false, error: "Tell us what is wrong." };
     if (details.length > OTHER_DETAILS_MAX) {
-      return { ok: false, error: `Keep it under ${OTHER_DETAILS_MAX} characters.` };
+      return {
+        ok: false,
+        error: `Keep it under ${OTHER_DETAILS_MAX} characters.`,
+      };
     }
   }
 

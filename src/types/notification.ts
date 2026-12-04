@@ -12,6 +12,7 @@ export type NotificationTarget = {
 export type NotificationContext = {
   actorName?: string;
   petName?: string;
+  contentLabel?: string;
 };
 
 // Everything a caller must pass to createNotification().

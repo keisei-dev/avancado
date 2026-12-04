@@ -16,7 +16,7 @@ function serviceRoleClient(): SupabaseClient | null {
 export function hasServiceRoleClient(): boolean {
   return Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
-      process.env.SUPABASE_SERVICE_ROLE_KEY,
+    process.env.SUPABASE_SERVICE_ROLE_KEY,
   );
 }
 
@@ -69,11 +69,9 @@ export async function uploadIdDocument(
   if (!supabase) return null;
   const ready = await ensureIdDocumentsBucket(supabase);
   if (!ready) return null;
-  const { error } = await supabase.storage.from(ID_DOCUMENTS_BUCKET).upload(
-    path,
-    body,
-    { contentType, upsert: false },
-  );
+  const { error } = await supabase.storage
+    .from(ID_DOCUMENTS_BUCKET)
+    .upload(path, body, { contentType, upsert: false });
   if (error) return null;
   return path;
 }

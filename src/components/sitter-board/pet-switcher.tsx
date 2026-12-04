@@ -1,9 +1,15 @@
-'use client';
+"use client";
 
-import { Children, useRef, useState, type ReactNode } from 'react';
+import { Children, useRef, useState, type ReactNode } from "react";
 
 // Shows one pet card at a time. Swipe or use the dots.
-export function PetSwitcher({ names, children }: { names: string[]; children: ReactNode }) {
+export function PetSwitcher({
+  names,
+  children,
+}: {
+  names: string[];
+  children: ReactNode;
+}) {
   const slides = Children.toArray(children);
   const trackRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
@@ -12,9 +18,9 @@ export function PetSwitcher({ names, children }: { names: string[]; children: Re
 
   const show = (i: number) => {
     trackRef.current?.children[i]?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'nearest',
-      inline: 'start',
+      behavior: "smooth",
+      block: "nearest",
+      inline: "start",
     });
   };
 
@@ -24,7 +30,8 @@ export function PetSwitcher({ names, children }: { names: string[]; children: Re
         ref={trackRef}
         onScroll={(event) => {
           const track = event.currentTarget;
-          const step = (track.firstElementChild?.clientWidth ?? track.clientWidth) + 12;
+          const step =
+            (track.firstElementChild?.clientWidth ?? track.clientWidth) + 12;
           setIndex(Math.round(track.scrollLeft / step));
         }}
         className="-my-1 flex snap-x snap-mandatory gap-3 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -46,7 +53,7 @@ export function PetSwitcher({ names, children }: { names: string[]; children: Re
             aria-current={i === index}
             onClick={() => show(i)}
             className={`h-2 rounded-full transition-all ${
-              i === index ? 'w-5 bg-olive' : 'w-2 bg-line-strong hover:bg-beige'
+              i === index ? "w-5 bg-olive" : "w-2 bg-line-strong hover:bg-beige"
             }`}
           />
         ))}

@@ -100,7 +100,9 @@ export async function deleteSitterRequest(
       await tx.sittingReport.deleteMany({ where: { requestId } });
       await tx.review.deleteMany({ where: { requestId } });
       await tx.report.deleteMany({ where: { requestId } });
-      await tx.conversation.deleteMany({ where: { sitterRequestId: requestId } });
+      await tx.conversation.deleteMany({
+        where: { sitterRequestId: requestId },
+      });
       await tx.sitterRequest.delete({ where: { id: requestId } });
       await tx.adminActionLog.create({
         data: {

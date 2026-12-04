@@ -233,7 +233,8 @@ async function reviewVerification(
       return { error: "This request was already reviewed in another tab." };
     }
     return {
-      error: "This member is no longer on Avancado, or the request could not be updated.",
+      error:
+        "This member is no longer on Avancado, or the request could not be updated.",
     };
   }
 
