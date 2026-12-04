@@ -183,8 +183,21 @@ export function MemberAuthForm({
               className="mt-1 size-4 shrink-0 accent-olive"
             />
             <span>
-              I agree to the Terms &amp; Conditions and acknowledge the Privacy
-              Policy.
+              I agree to the{" "}
+              <Link
+                href="/terms"
+                className="font-semibold text-olive-dark underline hover:no-underline"
+              >
+                Terms &amp; Conditions
+              </Link>{" "}
+              and acknowledge the{" "}
+              <Link
+                href="/privacy"
+                className="font-semibold text-olive-dark underline hover:no-underline"
+              >
+                Privacy Policy
+              </Link>
+              .
             </span>
           </label>
         )}
