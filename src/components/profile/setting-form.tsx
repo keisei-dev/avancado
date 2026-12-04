@@ -2,23 +2,31 @@
 
 import { useActionState, useState } from "react";
 import { useRouter } from "next/navigation";
-import { EyeOff, Lock, LogOut, Mail, UserX } from "lucide-react";
+import { Bell, EyeOff, Lock, LogOut, Mail, UserX } from "lucide-react";
 import { ConfirmDialog, Modal } from "@/components/ui/modal";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/toggle";
 import { Tab, Tabs } from "@/components/ui/tabs";
+import { PROFILE_SAVED_EVENT } from "@/components/profile/profile-saved-toast";
+import {
+  NOTIFICATION_GROUPS,
+  type NotificationGroupId,
+} from "@/lib/notifications/groups";
+import { updateNotificationSettings } from "@/app/notifications/actions";
 import {
   deactivateAccount,
   updatePassword,
   type SaveState,
 } from "@/app/profile/me/action";
 
-type Section = "password" | "deactivate";
+type Section = "password" | "notifications" | "deactivate";
 
 type SettingFormProps = {
   mode?: "modal" | "page";
   email: string;
+  enabledGroups: NotificationGroupId[];
 };
 
 const FORM_ID = "setting-form";
@@ -41,11 +49,15 @@ const DEACTIVATE_STEPS = [
 export default function SettingForm({
   mode = "modal",
   email,
+  enabledGroups,
 }: SettingFormProps) {
   const router = useRouter();
   const [section, setSection] = useState<Section>("password");
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deactivateError, setDeactivateError] = useState("");
+  // Which notification switches are ON. Kept here (not inside the tab) so the
+  // choice is not lost when the member moves to another tab and back.
+  const [enabled, setEnabled] = useState<NotificationGroupId[]>(enabledGroups);
 
   function close() {
     if (mode === "page") {
@@ -66,6 +78,35 @@ export default function SettingForm({
     { error: "", saved: false },
   );
 
+  async function saveNotificationsAndClose(
+    previous: SaveState,
+    form: FormData,
+  ) {
+    const result = await updateNotificationSettings(previous, form);
+    if (result.saved) {
+      // The toast lives in the profile layout, so it stays after the modal closes.
+      window.dispatchEvent(
+        new CustomEvent(PROFILE_SAVED_EVENT, {
+          detail: "Notification settings saved.",
+        }),
+      );
+      close();
+    }
+    return result;
+  }
+
+  const [notifyState, notifyAction, notifyPending] = useActionState<
+    SaveState,
+    FormData
+  >(saveNotificationsAndClose, { error: "", saved: false });
+
+  function toggleGroup(id: NotificationGroupId, checked: boolean) {
+    setEnabled((current) => {
+      const others = current.filter((item) => item !== id);
+      return checked ? [...others, id] : others;
+    });
+  }
+
   async function confirmDeactivation() {
     const result = await deactivateAccount();
     if (!result.saved) {
@@ -84,6 +125,12 @@ export default function SettingForm({
         icon={<Lock size={16} aria-hidden="true" />}
         selected={section === "password"}
         onClick={() => setSection("password")}
+      />
+      <Tab
+        label="Notifications"
+        icon={<Bell size={16} aria-hidden="true" />}
+        selected={section === "notifications"}
+        onClick={() => setSection("notifications")}
       />
       <Tab
         label="Deactivate account"
@@ -163,6 +210,46 @@ export default function SettingForm({
     </form>
   );
 
+  const notificationsForm = (
+    <form action={notifyAction} className="flex flex-col gap-5">
+      <p className="text-sm text-muted">
+        Choose which notifications appear in the bell. Account notices, such as
+        ID verification results and removed content, are always sent.
+      </p>
+
+      {/* The Switch has no "name", so each ON switch sends a hidden input below. */}
+      <div className="divide-y divide-line">
+        {NOTIFICATION_GROUPS.map((group) => (
+          <Switch
+            key={group.id}
+            label={group.label}
+            hint={group.hint}
+            defaultChecked={enabled.includes(group.id)}
+            onChange={(checked) => toggleGroup(group.id, checked)}
+          />
+        ))}
+      </div>
+      {enabled.map((id) => (
+        <input key={id} type="hidden" name="groups" value={id} />
+      ))}
+
+      {notifyState.error && (
+        <p role="alert" className="text-sm text-coral">
+          {notifyState.error}
+        </p>
+      )}
+
+      <div className="flex flex-col-reverse gap-2.5 border-t border-line pt-5 sm:flex-row sm:justify-end">
+        <Button type="button" variant="secondary" onClick={close}>
+          Cancel
+        </Button>
+        <Button type="submit" loading={notifyPending}>
+          Save changes
+        </Button>
+      </div>
+    </form>
+  );
+
   const deactivateSection = (
     <div className="flex flex-col gap-5">
       <h3 className="mb-3 text-sm font-semibold text-brown">
@@ -206,7 +293,9 @@ export default function SettingForm({
   const content = (
     <div className="flex flex-col">
       {tabs}
-      {section === "password" ? passwordForm : deactivateSection}
+      {section === "password" && passwordForm}
+      {section === "notifications" && notificationsForm}
+      {section === "deactivate" && deactivateSection}
 
       <ConfirmDialog
         open={confirmOpen}
