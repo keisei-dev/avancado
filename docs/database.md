@@ -105,14 +105,15 @@ Rules:
 These columns are used by My Profile (Community and Experience tabs) and Edit
 Profile. All of them are optional.
 
-| Column                | UI label                 | What to know                                                                         |
-| --------------------- | ------------------------ | ------------------------------------------------------------------------------------ |
-| `areaName`            | Location                 | Neighbourhood only, for example `Kitsilano`. Never a street address.                 |
-| `bio`                 | Bio                      | Free text. Validate **max 300 characters** in the app.                               |
-| `sittingExperience`   | Experience (description) | Free text in the user's own words. Validate **max 500 characters** in the app.       |
-| `careSpecies`         | Cares for (Dogs / Cats)  | `Species[]`. An **empty array means "not set"**. Search with `{ has: "CAT" }`.       |
-| `certificateName`     | Certificate              | Optional, for example `Pet First Aid`.                                               |
-| `certificateIssuedBy` | Certificate issuer       | Optional, for example `St. John Ambulance`. Show only when `certificateName` is set. |
+| Column                   | UI label                 | What to know                                                                                                                          |
+| ------------------------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `areaName`               | Location                 | Neighbourhood only, for example `Kitsilano`. Never a street address.                                                                  |
+| `bio`                    | Bio                      | Free text. Validate **max 300 characters** in the app.                                                                                |
+| `sittingExperience`      | Experience (description) | Free text in the user's own words. Validate **max 500 characters** in the app.                                                        |
+| `careSpecies`            | Cares for (Dogs / Cats)  | `Species[]`. An **empty array means "not set"**. Search with `{ has: "CAT" }`.                                                        |
+| `certificateName`        | Certificate              | Optional, for example `Pet First Aid`.                                                                                                |
+| `certificateIssuedBy`    | Certificate issuer       | Optional, for example `St. John Ambulance`. Show only when `certificateName` is set.                                                  |
+| `mutedNotificationTypes` | `NotificationType[]`     | Types the user turned off in Account settings. An **empty array means all on**. Use `isNotificationMuted()`, do not read it directly. |
 
 Character limits are checked in the app, not in the database, so a UI change
 does not need a migration.
