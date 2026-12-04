@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { Camera, Flag, PawPrint, Plus, Star, ChevronRight } from "lucide-react";
+import { Camera, Flag, PawPrint, Plus } from "lucide-react";
+import LostPetCard from "@/components/home/lost-pet-card";
+import TrustedSittersCard from "@/components/home/trusted-sitters-card";
 import { PostCard, type CommunityPostView } from "./post-card";
 import { PostComposer } from "./post-composer";
 import { Modal } from "@/components/ui/modal";
@@ -51,8 +52,8 @@ export function CommunityFeed({
   );
   const shown = filter === "lost" ? lost : posts;
   return (
-    <main className="mx-auto grid w-full max-w-[1080px] items-start gap-8 p-4 sm:p-8 xl:grid-cols-[minmax(0,600px)_280px]">
-      <div className="mx-auto w-full max-w-[600px] min-w-0">
+    <main className="mx-auto grid w-full max-w-[1200px] items-start gap-8 p-6 sm:p-8 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="w-full min-w-0">
         <header>
           <h1 className="font-display text-[26px] font-bold">Community</h1>
           <p className="mt-1 text-sm text-muted">
@@ -141,77 +142,11 @@ export function CommunityFeed({
         )}
       </div>
       <aside className="hidden space-y-5 xl:block">
-        {lost.length > 0 && (
-          <section className="rounded-20 border border-line bg-white p-4">
-            <header className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-bold">Lost pets nearby</h2>
-              <button
-                onClick={() => setFilter("lost")}
-                className="text-xs font-semibold text-olive-dark"
-              >
-                See all
-              </button>
-            </header>
-            {lost.slice(0, 4).map((post) => (
-              <Link
-                key={post.id}
-                href={`/community/${post.id}`}
-                className="flex items-center gap-3 border-t border-line py-3"
-              >
-                <img
-                  src={post.imageUrl}
-                  alt=""
-                  className="size-11 rounded-12 object-cover"
-                />
-                <span className="min-w-0 flex-1">
-                  <strong className="block text-xs">A neighbour’s pet</strong>
-                  <span className="block truncate text-xs text-muted">
-                    Last seen near {post.location || "Vancouver"}
-                  </span>
-                </span>
-                <span className="rounded-full bg-coral-soft px-2 py-1 text-[10px] text-coral">
-                  Lost
-                </span>
-              </Link>
-            ))}
-          </section>
-        )}
-        <section className="rounded-20 border border-line bg-white p-4">
-          <header className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-bold">Trusted sitters</h2>
-            <Link
-              href="/sitter-board"
-              className="text-xs font-semibold text-olive-dark"
-            >
-              Board
-            </Link>
-          </header>
-          {sitters.length ? (
-            sitters.map((sitter) => (
-              <Link
-                key={sitter.id}
-                href={`/profile/${sitter.id}`}
-                className="flex items-center gap-3 border-t border-line py-3"
-              >
-                <Avatar name={sitter.name} src={sitter.image} verified />
-                <span className="min-w-0 flex-1">
-                  <strong className="block text-xs">
-                    {sitter.name.split(" ")[0]}
-                  </strong>
-                  <span className="flex items-center gap-1 text-xs text-muted">
-                    <Star size={11} />
-                    {sitter.rating.toFixed(1)} · {sitter.sits} sits
-                  </span>
-                </span>
-                <ChevronRight size={16} />
-              </Link>
-            ))
-          ) : (
-            <p className="text-xs text-muted">
-              Meet local helpers on the Sitter board.
-            </p>
-          )}
-        </section>
+        <LostPetCard
+          lostPets={lost.slice(0, 4)}
+          onSeeAll={() => setFilter("lost")}
+        />
+        <TrustedSittersCard sitters={sitters} />
         <p className="text-xs leading-relaxed text-muted">
           Avancado · Made for Vancouver’s pets and their people.
         </p>

@@ -22,6 +22,11 @@ export type PhotoUploadProps = {
   onChange: (file: File | null) => void;
   label?: string;
   hint?: string;
+  outputSize?: { width: number; height: number };
+  accept?: string;
+  validate?: (file: File) => string | null;
+  onError?: (message: string) => void;
+  onCroppingChange?: (cropping: boolean) => void;
   aspect?: number; // crop shape, e.g. 1 = square, 4 / 3. Leave out = no cropping
 };
 
@@ -31,6 +36,11 @@ export function PhotoUpload({
   label = "Add a photo",
   hint = "JPG or PNG",
   aspect,
+  outputSize,
+  accept = "image/*",
+  validate,
+  onError,
+  onCroppingChange,
 }: PhotoUploadProps) {
   // Make a preview link only when the file changes
   const preview = useMemo(
@@ -53,11 +63,16 @@ export function PhotoUpload({
       <PhotoCropper
         file={picked}
         aspect={aspect}
+        outputSize={outputSize}
         onDone={(cropped) => {
           setPicked(null);
+          onCroppingChange?.(false);
           change(cropped);
         }}
-        onCancel={() => setPicked(null)}
+        onCancel={() => {
+          setPicked(null);
+          onCroppingChange?.(false);
+        }}
       />
     );
   }
@@ -91,13 +106,21 @@ export function PhotoUpload({
       <span className="text-[13px] text-muted">{hint}</span>
       <input
         type="file"
-        accept="image/*"
+        accept={accept}
         onChange={(event) => {
           const file = event.target.files?.[0] ?? null;
-          if (file && aspect)
-            setPicked(file); // crop first: show the cropper
-          else change(file); // no aspect: same as before
-          event.target.value = ""; // lets you pick the same photo again later
+          event.target.value = "";
+          if (!file) return;
+          const error = validate?.(file);
+          if (error) {
+            onError?.(error);
+            return;
+          }
+          onError?.("");
+          if (aspect) {
+            setPicked(file);
+            onCroppingChange?.(true);
+          } else change(file);
         }}
         className="absolute inset-0 cursor-pointer opacity-0"
       />
