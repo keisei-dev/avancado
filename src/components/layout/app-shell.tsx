@@ -12,6 +12,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { SideNav } from "@/components/layout/side-nav";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
+import { Footer } from "@/components/layout/footer";
 
 const NO_SHELL = ["/admin", "/login", "/signup", "/reset-password", "/dev"];
 
@@ -36,6 +37,7 @@ export function AppShell({
         {/* Each page renders its own main element. `isolate` keeps map layers (Leaflet) under the bars. */}
         <div className="isolate flex flex-1 flex-col pb-24 tablet:pb-0">
           {children}
+          <Footer />
         </div>
       </div>
       <MobileTabBar />
