@@ -168,7 +168,7 @@ export const PRIVACY: LegalDoc = {
       title: "Your choices",
       body: [
         "You can see and edit your information in your profile and My pets at any time.",
-        "You can ask for a copy of your information, ask us to correct it, or ask us to delete your account. Email us at avancado2026@gmail.com.",
+        "You can ask for a copy of your information, ask us to correct it, or deactivate your account in Settings. To delete it completely, email us at avancado2026@gmail.com.",
       ],
     },
     {
