@@ -1,11 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import {
-  Dog,
-  LayoutDashboard,
-  MapPin,
-  UserRound,
-  Users,
-} from "lucide-react";
+import { Dog, LayoutDashboard, MapPin, UserRound, Users } from "lucide-react";
 import type { AdminNavCounts } from "@/lib/admin/mock-data";
 
 export type AdminNavItem = {

@@ -1,9 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isMemberSitePath } from "@/lib/auth/paths";
-import {
-  clearRoleCookie,
-  writeRoleCookie,
-} from "@/lib/auth/role-cookie";
+import { clearRoleCookie, writeRoleCookie } from "@/lib/auth/role-cookie";
 import { getCurrentMember, isAdminMember } from "@/lib/auth/member";
 
 /**

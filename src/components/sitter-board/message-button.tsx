@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useState, useTransition, type ReactNode } from 'react';
-import { useRouter } from 'next/navigation';
-import { openRequestChat } from '@/app/sitter-board/message-actions';
+import { useState, useTransition, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { openRequestChat } from "@/app/sitter-board/message-actions";
 
 export function MessageButton({
   requestId,
@@ -43,7 +43,11 @@ export function MessageButton({
       }}
       className={className}
     >
-      {error ? <span className="text-coral">Couldn&apos;t open chat</span> : children}
+      {error ? (
+        <span className="text-coral">Couldn&apos;t open chat</span>
+      ) : (
+        children
+      )}
     </button>
   );
 }

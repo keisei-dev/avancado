@@ -7,7 +7,10 @@ import { reportPlace } from "@/app/map/report-actions";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { Textarea } from "@/components/ui/text-area";
-import { OTHER_DETAILS_MAX, PLACE_REPORT_REASONS } from "@/lib/report/place-reasons";
+import {
+  OTHER_DETAILS_MAX,
+  PLACE_REPORT_REASONS,
+} from "@/lib/report/place-reasons";
 
 export function ReportPlaceButton({
   placeId,
@@ -122,8 +125,12 @@ export function ReportPlaceButton({
                 className="size-5 shrink-0 accent-olive"
               />
               <span className="min-w-0">
-                <span className="block text-[15px] font-semibold text-brown">{item.label}</span>
-                <span className="mt-0.5 block text-sm text-muted">{item.description}</span>
+                <span className="block text-[15px] font-semibold text-brown">
+                  {item.label}
+                </span>
+                <span className="mt-0.5 block text-sm text-muted">
+                  {item.description}
+                </span>
               </span>
             </label>
           ))}

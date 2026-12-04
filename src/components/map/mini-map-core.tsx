@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { MapContainer, Marker, TileLayer } from 'react-leaflet';
-import 'leaflet/dist/leaflet.css';
-import { placePin, TILE_ATTRIBUTION, TILE_URL } from './pins';
+import { useEffect, useState } from "react";
+import { MapContainer, Marker, TileLayer } from "react-leaflet";
+import "leaflet/dist/leaflet.css";
+import { placePin, TILE_ATTRIBUTION, TILE_URL } from "./pins";
 
 export default function MiniMapCore({
   latitude,
@@ -42,7 +42,11 @@ export default function MiniMapCore({
         className="grayscale"
         opacity={0.7}
       />
-      <Marker position={[latitude, longitude]} icon={placePin(slug, true)} title={name} />
+      <Marker
+        position={[latitude, longitude]}
+        icon={placePin(slug, true)}
+        title={name}
+      />
     </MapContainer>
   );
 }

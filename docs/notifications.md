@@ -40,17 +40,19 @@ type in these files (change them there, not in your feature):
 
 ### What to pass for each type
 
-| Type                    | Recipient                            | Required id      | Names for the text              |
-| ----------------------- | ------------------------------------ | ---------------- | ------------------------------- |
-| `APPLICATION_RECEIVED`  | Request owner                        | `requestId`      | `actorName` (sitter), `petName` |
-| `APPLICATION_ACCEPTED`  | The chosen sitter                    | `requestId`      | `actorName` (owner), `petName`  |
-| `APPLICATION_REJECTED`  | A sitter who was not chosen          | none             | `actorName` (owner), `petName`  |
-| `REQUEST_COMPLETED`     | The sitter                           | `requestId`      | `actorName` (owner), `petName`  |
-| `VERIFICATION_APPROVED` | The verified user                    | none             | none                            |
-| `VERIFICATION_REJECTED` | The user who applied                 | none             | none                            |
-| `NEW_MESSAGE`           | The other chat participant           | `conversationId` | `actorName` (sender)            |
-| `MATCH_CANCELLED`       | The sitter whose match was cancelled | none             | `actorName` (owner), `petName`  |
-| `APPLICATION_WITHDRAWN` | Request owner                        | `requestId`      | `actorName` (sitter), `petName` |
+| Type                    | Recipient                            | Required id      | Names for the text                         |
+| ----------------------- | ------------------------------------ | ---------------- | ------------------------------------------ |
+| `APPLICATION_RECEIVED`  | Request owner                        | `requestId`      | `actorName` (sitter), `petName`            |
+| `APPLICATION_ACCEPTED`  | The chosen sitter                    | `requestId`      | `actorName` (owner), `petName`             |
+| `APPLICATION_REJECTED`  | A sitter who was not chosen          | none             | `actorName` (owner), `petName`             |
+| `REQUEST_COMPLETED`     | The sitter                           | `requestId`      | `actorName` (owner), `petName`             |
+| `VERIFICATION_APPROVED` | The verified user                    | none             | none                                       |
+| `VERIFICATION_REJECTED` | The user who applied                 | none             | none                                       |
+| `NEW_MESSAGE`           | The other chat participant           | `conversationId` | `actorName` (sender)                       |
+| `MATCH_CANCELLED`       | The sitter whose match was cancelled | none             | `actorName` (owner), `petName`             |
+| `APPLICATION_WITHDRAWN` | Request owner                        | `requestId`      | `actorName` (sitter), `petName`            |
+| `NEW_REVIEW`            | The reviewed user                    | none             | `actorName` (reviewer)                     |
+| `CONTENT_HIDDEN`        | The owner of the hidden content      | none             | `contentLabel`, e.g. "your community post" |
 
 If a required id is missing, `createNotification()` throws an error. If a
 name is missing, the notification is still created, just without body text.
@@ -66,17 +68,19 @@ name is missing, the notification is still created, just without body text.
 
 Fill in the owner and the status as features are built.
 
-| Type                    | Create it when...                   | Owner | Connected? |
-| ----------------------- | ----------------------------------- | ----- | ---------- |
-| `APPLICATION_RECEIVED`  | A sitter applies to a request       | Jamie |            |
-| `APPLICATION_ACCEPTED`  | The owner confirms a sitter         | Jamie |            |
-| `APPLICATION_REJECTED`  | The owner confirms another sitter   | Jamie |            |
-| `REQUEST_COMPLETED`     | The owner marks the request as done | Jamie |            |
-| `VERIFICATION_APPROVED` | An admin approves an ID             | Joy   |            |
-| `VERIFICATION_REJECTED` | An admin rejects an ID              | Joy   |            |
-| `NEW_MESSAGE`           | A chat message is sent              | Mako  |            |
-| `MATCH_CANCELLED`       | The owner cancels a match           | Jamie |            |
-| `APPLICATION_WITHDRAWN` | A sitter withdraws an application   | Jamie |            |
+| Type                    | Create it when...                   | Owner  | Connected? |
+| ----------------------- | ----------------------------------- | ------ | ---------- |
+| `APPLICATION_RECEIVED`  | A sitter applies to a request       | Jamie  |            |
+| `APPLICATION_ACCEPTED`  | The owner confirms a sitter         | Jamie  |            |
+| `APPLICATION_REJECTED`  | The owner confirms another sitter   | Jamie  |            |
+| `REQUEST_COMPLETED`     | The owner marks the request as done | Jamie  |            |
+| `VERIFICATION_APPROVED` | An admin approves an ID             | Joy    |            |
+| `VERIFICATION_REJECTED` | An admin rejects an ID              | Joy    |            |
+| `NEW_MESSAGE`           | A chat message is sent              | Mako   |            |
+| `MATCH_CANCELLED`       | The owner cancels a match           | Jamie  |            |
+| `APPLICATION_WITHDRAWN` | A sitter withdraws an application   | Jamie  |            |
+| `NEW_REVIEW`            | A review is posted                  | Jamie  |            |
+| `CONTENT_HIDDEN`        | An admin hides someone's content    | Keisei |            |
 
 ## 4. Other functions (you usually do not need these)
 
@@ -101,3 +105,15 @@ Tell the database owner first, because this changes the shared database.
 4. Add a row to the tables in this file.
 
 If you forget step 2 or 3, `npm run typecheck` fails. That is on purpose.
+
+## 6. Notification settings
+
+Members can turn some notifications off in Account settings. The switches are
+defined in `src/lib/notifications/groups.ts`.
+
+- `createNotification()` creates nothing and returns `null` when the recipient
+  turned that type off. You do not need to check this yourself.
+- `VERIFICATION_APPROVED`, `VERIFICATION_REJECTED` and `CONTENT_HIDDEN` are
+  always sent.
+- When you add a new type, also choose its switch in `groups.ts`
+  (`npm run typecheck` fails until you do).

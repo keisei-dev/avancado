@@ -14,5 +14,7 @@ export default function ProfileSavedToast() {
     return () => window.removeEventListener(PROFILE_SAVED_EVENT, show);
   }, []);
 
-  return count > 0 ? <Toast key={count} message="Your profile has been updated." /> : null;
+  return count > 0 ? (
+    <Toast key={count} message="Your profile has been updated." />
+  ) : null;
 }

@@ -18,7 +18,9 @@ export default function AdminSitterRequestsPage(
   props: PageProps<"/admin/sitter-requests">,
 ) {
   return (
-    <Suspense fallback={<p className="text-sm text-muted">Loading requests…</p>}>
+    <Suspense
+      fallback={<p className="text-sm text-muted">Loading requests…</p>}
+    >
       <SitterRequestsContent {...props} />
     </Suspense>
   );

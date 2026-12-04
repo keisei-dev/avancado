@@ -12,7 +12,9 @@ type TrustedSittersCardProps = {
   }[];
 };
 
-export default function TrustedSittersCard({ sitters }: TrustedSittersCardProps) {
+export default function TrustedSittersCard({
+  sitters,
+}: TrustedSittersCardProps) {
   return (
     <section className="rounded-20 border border-line bg-white p-4">
       <header className="mb-3 flex items-center justify-between">

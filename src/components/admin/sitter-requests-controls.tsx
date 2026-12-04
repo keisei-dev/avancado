@@ -100,11 +100,7 @@ function DetailCard({
   );
 }
 
-export function ViewSitterRequestButton({
-  request,
-}: {
-  request: ViewRequest;
-}) {
+export function ViewSitterRequestButton({ request }: { request: ViewRequest }) {
   const [open, setOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const owner = request.author.name.trim() || "Member";
@@ -112,7 +108,11 @@ export function ViewSitterRequestButton({
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={ACTION_BTN}>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className={ACTION_BTN}
+      >
         <Eye size={15} aria-hidden="true" />
         View
       </button>
@@ -159,9 +159,7 @@ export function ViewSitterRequestButton({
             <DetailCard label="Post ID">
               <span title={request.id}>{shortRequestId(request.id)}</span>
             </DetailCard>
-            <DetailCard label="Applicants">
-              {request.applicantCount}
-            </DetailCard>
+            <DetailCard label="Applicants">{request.applicantCount}</DetailCard>
             <DetailCard label="Sitting date">
               {formatSittingDate(request.startAt)}
             </DetailCard>

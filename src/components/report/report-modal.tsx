@@ -42,7 +42,8 @@ export function ReportModal({
   const groupName = useId();
   const onCloseRef = useRef(onClose);
   const isOther = selectedReason === "Other";
-  const canSubmit = Boolean(selectedReason) && (!isOther || details.trim() !== "");
+  const canSubmit =
+    Boolean(selectedReason) && (!isOther || details.trim() !== "");
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -57,7 +58,9 @@ export function ReportModal({
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    const checked = dialog.querySelector<HTMLElement>('input[type="radio"]:checked');
+    const checked = dialog.querySelector<HTMLElement>(
+      'input[type="radio"]:checked',
+    );
     const first = dialog.querySelector<HTMLElement>(
       `[data-modal-content] :is(${FOCUSABLE})`,
     );
@@ -139,9 +142,12 @@ export function ReportModal({
           >
             Report this request
           </h2>
-          <p id={descriptionId} className="mt-2.5 text-[15px] leading-6 text-muted">
-            Select the reason that best describes your concern. Your report stays
-            private.
+          <p
+            id={descriptionId}
+            className="mt-2.5 text-[15px] leading-6 text-muted"
+          >
+            Select the reason that best describes your concern. Your report
+            stays private.
           </p>
 
           <fieldset className="mt-6 grid gap-2 border-0 p-0">

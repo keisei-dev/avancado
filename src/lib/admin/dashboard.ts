@@ -162,11 +162,7 @@ export async function getDashboardData(query: DashboardQuery): Promise<{
     resolved.range === "custom" && resolved.from && resolved.to
       ? { from: resolved.from, to: resolved.to }
       : undefined;
-  const createdAtWhere = dashboardCreatedAtWhere(
-    resolved.range,
-    now,
-    custom,
-  );
+  const createdAtWhere = dashboardCreatedAtWhere(resolved.range, now, custom);
   const periodLabel = dashboardPeriodLabel(
     resolved.range,
     resolved.from,

@@ -28,9 +28,7 @@ export default function SittingStats({
   return (
     <div className="flex flex-col gap-3">
       {sittingExperience ? (
-        <div className="text-md text-brown-2">
-          {sittingExperience}
-        </div>
+        <div className="text-md text-brown-2">{sittingExperience}</div>
       ) : canEdit ? (
         <EmptyState
           title="No sitting experience yet"

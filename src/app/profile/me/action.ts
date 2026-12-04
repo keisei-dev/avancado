@@ -5,10 +5,7 @@ import { getCurrentMember } from "@/lib/auth/member";
 import { prisma } from "@/lib/prisma/client";
 import { createClient } from "@/lib/supabase/server";
 import { getVerificationStatus } from "@/lib/profile/get-verification-status";
-import {
-  deleteIdDocument,
-  uploadIdDocument,
-} from "@/lib/supabase/admin";
+import { deleteIdDocument, uploadIdDocument } from "@/lib/supabase/admin";
 
 export type SaveState = { error: string; saved: boolean };
 
@@ -166,7 +163,6 @@ export async function updatePassword(
 
   return { error: "", saved: true };
 }
-
 
 export async function deactivateAccount(): Promise<SaveState> {
   const member = await getCurrentMember();
