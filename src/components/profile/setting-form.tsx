@@ -119,26 +119,28 @@ export default function SettingForm({
   }
 
   const tabs = (
-    <Tabs className="mb-6 self-start">
-      <Tab
-        label="Password"
-        icon={<Lock size={16} aria-hidden="true" />}
-        selected={section === "password"}
-        onClick={() => setSection("password")}
-      />
-      <Tab
-        label="Notifications"
-        icon={<Bell size={16} aria-hidden="true" />}
-        selected={section === "notifications"}
-        onClick={() => setSection("notifications")}
-      />
-      <Tab
-        label="Deactivate account"
-        icon={<UserX size={16} aria-hidden="true" />}
-        selected={section === "deactivate"}
-        onClick={() => setSection("deactivate")}
-      />
-    </Tabs>
+    <div className="flex w-0 min-w-full">
+      <Tabs className="mb-6">
+        <Tab
+          label="Password"
+          icon={<Lock size={16} aria-hidden="true" />}
+          selected={section === "password"}
+          onClick={() => setSection("password")}
+        />
+        <Tab
+          label="Notifications"
+          icon={<Bell size={16} aria-hidden="true" />}
+          selected={section === "notifications"}
+          onClick={() => setSection("notifications")}
+        />
+        <Tab
+          label="Deactivate account"
+          icon={<UserX size={16} aria-hidden="true" />}
+          selected={section === "deactivate"}
+          onClick={() => setSection("deactivate")}
+        />
+      </Tabs>
+    </div>
   );
 
   const passwordForm = (
