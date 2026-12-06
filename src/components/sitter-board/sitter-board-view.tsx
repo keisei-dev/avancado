@@ -5,7 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { Search, Plus, Heart } from "lucide-react";
 import {
   getSitterBoard,
-  getMyPetsForSitter,
   createSitterRequest,
 } from "@/app/sitter-board/actions";
 import { Button } from "@/components/ui/button";
@@ -25,7 +24,7 @@ import { requestPets } from "@/lib/sitter-board/pets";
 
 export type SitterBoardTab = "all" | "mine" | "applied";
 
-type BoardData = {
+export type BoardData = {
   memberId: string | null;
   all: BoardRequest[];
   mine: BoardRequest[];
@@ -101,17 +100,34 @@ function tabFromPath(
   return TABS.find((t) => t.href === pathname)?.key ?? fallback;
 }
 
-export function SitterBoardView({ tab: initialTab }: { tab: SitterBoardTab }) {
+// The data comes from the server. Without it, the page shows loading cards.
+export function SitterBoardView({
+  tab: initialTab,
+  initial,
+}: {
+  tab: SitterBoardTab;
+  initial?: {
+    board: BoardData | null;
+    error: string | null;
+    pets: PetOption[];
+    status: string | null;
+    deleted: boolean;
+  };
+}) {
   const router = useRouter();
   const tab = tabFromPath(usePathname(), initialTab);
   const [modalOpen, setModalOpen] = useState(false);
-  const [board, setBoard] = useState<BoardData | null>(null);
-  const [pets, setPets] = useState<PetOption[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  const [board, setBoard] = useState<BoardData | null>(initial?.board ?? null);
+  const [pets] = useState<PetOption[]>(initial?.pets ?? []);
+  const [error, setError] = useState<string | null>(initial?.error ?? null);
   const [query, setQuery] = useState("");
+  // e.g. /sitter-board/my-requests?status=MATCHED
+  const startStatus = STATUS_FILTERS.mine.options.some((o) => o.key === initial?.status)
+    ? initial!.status!
+    : "OPEN";
   const [statusFilters, setStatusFilters] = useState<Record<FilterTab, string>>(
     {
-      mine: "OPEN",
+      mine: startStatus,
       applied: "APPLIED",
     },
   );
@@ -127,7 +143,7 @@ export function SitterBoardView({ tab: initialTab }: { tab: SitterBoardTab }) {
   const loadBoard = async () => applyBoardResult(await getSitterBoard());
   // New id each time so the same message can show again
   const [notice, setNotice] = useState<{ id: number; text: string } | null>(
-    null,
+    initial?.deleted ? { id: 1, text: "Your sitter request was deleted." } : null,
   );
   const showNotice = (text: string) => setNotice({ id: Date.now(), text });
 
@@ -136,24 +152,12 @@ export function SitterBoardView({ tab: initialTab }: { tab: SitterBoardTab }) {
     loadBoard();
   };
 
+  // Remove ?status= and ?deleted=1 so a refresh doesn't show them again
   useEffect(() => {
-    getSitterBoard().then((result) => {
-      applyBoardResult(result);
-      // e.g. /sitter-board/my-requests?status=MATCHED or ?deleted=1
-      const params = new URLSearchParams(window.location.search);
-      const status = params.get("status");
-      if (status && STATUS_FILTERS.mine.options.some((o) => o.key === status)) {
-        setStatusFilters((prev) => ({ ...prev, mine: status }));
-      }
-      if (params.has("deleted")) {
-        setNotice({ id: Date.now(), text: "Your sitter request was deleted." });
-        window.history.replaceState(null, "", window.location.pathname);
-      }
-    });
-    getMyPetsForSitter().then((result) => {
-      if (result.success && result.data) setPets(result.data);
-    });
-  }, []);
+    if (initial && window.location.search) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, [initial]);
 
   const visibleRequests = useMemo(() => {
     if (!board) return [];
@@ -214,7 +218,13 @@ export function SitterBoardView({ tab: initialTab }: { tab: SitterBoardTab }) {
           </p>
         </div>
 
-        <Button variant="primary" size="md" onClick={() => setModalOpen(true)}>
+        {/* Wait for the pets before opening the form */}
+        <Button
+          variant="primary"
+          size="md"
+          disabled={!initial}
+          onClick={() => setModalOpen(true)}
+        >
           <Plus size={16} aria-hidden="true" />
           Request a sitter
         </Button>
@@ -298,13 +308,29 @@ export function SitterBoardView({ tab: initialTab }: { tab: SitterBoardTab }) {
         {error ? (
           <p className="text-coral md:col-span-2">{error}</p>
         ) : !board ? (
-          [0, 1].map((i) => (
+          // Same shape as a request card while loading
+          [0, 1, 2].map((i) => (
             <div
               key={i}
               aria-hidden="true"
-              className="h-[460px] rounded-2xl border border-line bg-white shadow-card animate-pulse"
+              className="overflow-hidden rounded-2xl border border-line bg-white shadow-card animate-pulse"
             >
-              <div className="h-52 rounded-t-2xl bg-cream" />
+              <div className="aspect-[3/2] bg-cream" />
+              <div className="p-5">
+                <div className="mb-3 flex justify-between">
+                  <div className="h-6 w-20 rounded-full bg-cream" />
+                  <div className="h-4 w-16 rounded-full bg-cream" />
+                </div>
+                <div className="mb-2 h-6 w-3/4 rounded-full bg-cream" />
+                <div className="mb-4 h-4 w-1/2 rounded-full bg-cream" />
+                <div className="mb-4 h-6 w-24 rounded-full bg-cream" />
+                <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+                  <div className="h-4 rounded-full bg-cream" />
+                  <div className="h-4 rounded-full bg-cream" />
+                  <div className="h-4 rounded-full bg-cream" />
+                  <div className="h-4 rounded-full bg-cream" />
+                </div>
+              </div>
             </div>
           ))
         ) : visibleRequests.length === 0 ? (

@@ -1,7 +1,7 @@
 // Notion flow: Applied tab, Withdraw sitter application
 
-import { SitterBoardView } from "@/components/sitter-board/sitter-board-view";
+import { SitterBoardPage } from "@/components/sitter-board/sitter-board-page";
 
-export default function AppliedSitterRequestsPage() {
-  return <SitterBoardView tab="applied" />;
+export default function AppliedSitterRequestsPage({ searchParams }: PageProps<"/sitter-board/applied">) {
+  return <SitterBoardPage tab="applied" searchParams={searchParams} />;
 }

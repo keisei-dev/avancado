@@ -389,6 +389,11 @@ export async function reviewOwner(input: {
         comment: "",
       },
     });
+    await createNotification({
+      userId: request.authorId,
+      type: "NEW_REVIEW",
+      actorName: member.name,
+    });
 
     revalidatePath("/sitter-board");
     return { success: true };

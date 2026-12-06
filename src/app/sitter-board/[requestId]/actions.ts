@@ -256,6 +256,11 @@ export async function reviewSitter(input: {
         petName: requestPetNames(request),
       });
     }
+    await createNotification({
+      userId: accepted.applicantId,
+      type: "NEW_REVIEW",
+      actorName: member.name,
+    });
 
     refresh(request.id);
     return { success: true, finished: finishing };

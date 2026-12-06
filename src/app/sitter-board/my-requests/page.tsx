@@ -1,7 +1,7 @@
 // Notion flow: Sitter Board: Manage sitter requests
 
-import { SitterBoardView } from "@/components/sitter-board/sitter-board-view";
+import { SitterBoardPage } from "@/components/sitter-board/sitter-board-page";
 
-export default function MySitterRequestsPage() {
-  return <SitterBoardView tab="mine" />;
+export default function MySitterRequestsPage({ searchParams }: PageProps<"/sitter-board/my-requests">) {
+  return <SitterBoardPage tab="mine" searchParams={searchParams} />;
 }
