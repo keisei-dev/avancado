@@ -75,18 +75,22 @@ function ApplicantCard({
           <strong className="block text-[17px] font-semibold text-brown">
             {applicant.name}
           </strong>
-          <span className="mt-0.5 flex items-center gap-1 text-[13px] text-muted">
-            {stats.rating !== null && (
-              <Star
-                size={12}
-                className="shrink-0 text-star"
-                fill="currentColor"
-                aria-hidden="true"
-              />
-            )}
-            {stats.rating !== null
-              ? `${stats.rating} stars (${stats.reviews} review${stats.reviews === 1 ? "" : "s"}) · ${sits}`
-              : `No reviews yet · ${sits}`}
+          {/* Wraps between the two parts, not in the middle */}
+          <span className="mt-0.5 flex flex-wrap items-center gap-x-1 text-[13px] text-muted">
+            <span className="inline-flex items-center gap-1 whitespace-nowrap">
+              {stats.rating !== null && (
+                <Star
+                  size={12}
+                  className="shrink-0 text-star"
+                  fill="currentColor"
+                  aria-hidden="true"
+                />
+              )}
+              {stats.rating !== null
+                ? `${stats.rating} stars (${stats.reviews} review${stats.reviews === 1 ? "" : "s"})`
+                : "No reviews yet"}
+            </span>
+            <span className="whitespace-nowrap">· {sits}</span>
           </span>
           <span className="mt-0.5 block text-[13px] text-muted">
             {applicant.appliedLabel}
