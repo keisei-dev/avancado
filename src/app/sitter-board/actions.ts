@@ -60,7 +60,7 @@ export async function getSitterBoard() {
 
     const [all, mine, applied] = await Promise.all([
       prisma.sitterRequest.findMany({
-        where: { status: RequestStatus.OPEN },
+        where: { status: RequestStatus.OPEN, startAt: { gt: new Date() } },
         orderBy: { createdAt: "desc" },
         include: boardRequestInclude,
       }),
@@ -166,6 +166,9 @@ export async function createSitterRequest(input: {
     if (Number.isNaN(startAt.getTime()) || Number.isNaN(endAt.getTime())) {
       return { success: false, error: "Invalid date or time." };
     }
+    if (startAt <= new Date()) {
+      return { success: false, error: "Choose a start time in the future." };
+    }
     if (endAt <= startAt) {
       return { success: false, error: "End must be after the start." };
     }
@@ -243,7 +246,13 @@ export async function applyToSitterRequest(input: {
 
     const request = await prisma.sitterRequest.findUnique({
       where: { id: input.requestId },
-      select: { id: true, authorId: true, status: true, ...petNamesSelect },
+      select: {
+        id: true,
+        authorId: true,
+        status: true,
+        startAt: true,
+        ...petNamesSelect,
+      },
     });
     if (!request || request.status === RequestStatus.HIDDEN) {
       return { success: false, error: "This request could not be found." };
@@ -253,6 +262,9 @@ export async function applyToSitterRequest(input: {
     }
     if (request.status !== RequestStatus.OPEN) {
       return { success: false, error: "This request is no longer open." };
+    }
+    if (request.startAt <= new Date()) {
+      return { success: false, error: "This request has already started." };
     }
 
     const existing = await prisma.sitterApply.findUnique({

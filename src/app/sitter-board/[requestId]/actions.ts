@@ -96,6 +96,15 @@ export async function selectSitter(requestId: string, applicationId: string) {
         where: { id: chosen.id },
         data: { status: ApplyStatus.ACCEPTED },
       });
+      // Others are not selected; cancelMatch() sets them back to PENDING
+      await tx.sitterApply.updateMany({
+        where: {
+          requestId: request.id,
+          id: { not: chosen.id },
+          status: ApplyStatus.PENDING,
+        },
+        data: { status: ApplyStatus.REJECTED },
+      });
       return true;
     });
     if (!matched)

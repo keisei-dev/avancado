@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { GripVertical, Pencil, Plus, Trash2 } from "lucide-react";
 import {
   deleteCategory,
@@ -33,6 +33,15 @@ export function CategoryManager({
   // Order while dragging or saving
   const [order, setOrder] = useState<string[] | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
+  // Arrow-key moves show at once and are saved together after a short pause
+  const keySaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [keySaveQueued, setKeySaveQueued] = useState(false);
+  useEffect(
+    () => () => {
+      if (keySaveTimer.current) clearTimeout(keySaveTimer.current);
+    },
+    [],
+  );
 
   const byId = new Map(categories.map((c) => [c.id, c]));
   const useOrder =
@@ -106,10 +115,24 @@ export function CategoryManager({
     );
   };
 
+  const queueKeySave = (ids: string[]) => {
+    setOrder(ids);
+    setError(null);
+    setKeySaveQueued(true);
+    if (keySaveTimer.current) clearTimeout(keySaveTimer.current);
+    keySaveTimer.current = setTimeout(() => {
+      keySaveTimer.current = null;
+      setKeySaveQueued(false);
+      saveOrder(ids);
+    }, 400);
+  };
+
+  const busy = pending || keySaveQueued;
+
   return (
     <Modal
       open
-      onClose={() => !pending && onClose()}
+      onClose={() => !busy && onClose()}
       eyebrow="Map categories"
       title="Manage categories"
       lead="Each category has its own icon on the map."
@@ -120,7 +143,7 @@ export function CategoryManager({
           return (
             <li
               key={category.id}
-              draggable={!pending}
+              draggable={!busy}
               onDragStart={(event) => {
                 event.dataTransfer.effectAllowed = "move";
                 setDragId(category.id);
@@ -161,8 +184,8 @@ export function CategoryManager({
                   event.preventDefault();
                   // Not disabled, so focus stays here while saving
                   const to = index + (event.key === "ArrowUp" ? -1 : 1);
-                  if (pending || to < 0 || to >= list.length) return;
-                  saveOrder(move(category.id, to));
+                  if (to < 0 || to >= list.length) return;
+                  queueKeySave(move(category.id, to));
                 }}
                 className="grid size-7 shrink-0 cursor-grab place-items-center rounded-10 text-muted hover:bg-ivory hover:text-brown focus-visible:shadow-focus focus-visible:outline-none"
               >
@@ -184,7 +207,7 @@ export function CategoryManager({
                 <button
                   type="button"
                   aria-label={`Edit ${category.name}`}
-                  disabled={pending}
+                  disabled={busy}
                   className={iconButtonClass}
                   onClick={() =>
                     setEditing({
@@ -204,7 +227,7 @@ export function CategoryManager({
                       ? "Only empty categories can be deleted"
                       : undefined
                   }
-                  disabled={pending || category.placeCount > 0}
+                  disabled={busy || category.placeCount > 0}
                   className={`${iconButtonClass} text-coral!`}
                   onClick={() =>
                     run(
@@ -271,7 +294,7 @@ export function CategoryManager({
             <Button
               variant="secondary"
               size="sm"
-              disabled={pending}
+              disabled={busy}
               onClick={() => {
                 setEditing(null);
                 setError(null);

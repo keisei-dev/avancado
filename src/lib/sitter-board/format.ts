@@ -1,5 +1,23 @@
 import type { SitterStats } from "@/lib/sitter-board/stats";
 
+// The server runs in UTC, so dates and times are shown in Vancouver time
+export const TIME_ZONE = "America/Vancouver";
+
+export const timeFormat: Intl.DateTimeFormatOptions = {
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+  timeZone: TIME_ZONE,
+};
+
+export function hasStarted(startAt: Date) {
+  return startAt.getTime() <= Date.now();
+}
+
+export function dayKey(date: Date) {
+  return date.toLocaleDateString("en-CA", { timeZone: TIME_ZONE });
+}
+
 export function timeAgo(date: Date) {
   const now = new Date();
   const minutes = Math.max(
@@ -19,6 +37,7 @@ export function timeAgo(date: Date) {
   return date.toLocaleDateString("en-US", {
     month: "long",
     day: "numeric",
+    timeZone: TIME_ZONE,
     ...(date.getFullYear() !== now.getFullYear() && { year: "numeric" }),
   });
 }

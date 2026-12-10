@@ -49,12 +49,23 @@ export default function MapCore({
           paddingTopLeft: [60, 60],
           paddingBottomRight: [60, 170],
           maxZoom: 14,
+          animate: false,
         },
       );
     }, 50);
     return () => clearTimeout(timer);
     // Only on first load.
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map]);
+
+  // Leaflet ends a zoom with a 250 ms timer that still fires after the map
+  // is removed, so stop any animation when leaving the page
+  useEffect(() => {
+    if (!map) return;
+    return () => {
+      map.stop();
+      (map as L.Map & { _animatingZoom?: boolean })._animatingZoom = false;
+    };
   }, [map]);
 
   useEffect(() => {

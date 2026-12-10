@@ -66,13 +66,15 @@ export async function getHomeData(memberId: string | null) {
       author: { accountStatus: "ACTIVE" },
     },
   });
+  const now = new Date();
   const openRequests = await prisma.sitterRequest.count({
-    where: { status: "OPEN" },
+    where: { status: "OPEN", startAt: { gt: now } },
   });
 
   const sitterNeeds = await prisma.sitterRequest.findMany({
     where: {
       status: "OPEN",
+      startAt: { gt: now },
       author: { accountStatus: "ACTIVE" }, // skip deactivated members
     },
     select: {
