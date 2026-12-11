@@ -38,7 +38,7 @@ export function buildLinkPath(
       return "/profile/me";
 
     case "CONTENT_HIDDEN":
-      return null;
+      return "/terms";
 
     default:
       // If someone adds a new type to the enum but forgets this switch,
