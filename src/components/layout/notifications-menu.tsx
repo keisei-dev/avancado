@@ -5,11 +5,12 @@
  * Bell button in the top bar. Click it to open the list.
  * Unread items have a yellow (amber-soft) background.
  * Click an item: it becomes read and opens its linkPath.
+ * Closes on outside click and Escape (same as Menu).
  * "Mark all read" makes them all read. Empty list: "You're all caught up."
  */
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bell } from "lucide-react";
 
 export type NotificationItem = {
@@ -33,6 +34,32 @@ export function NotificationsMenu({
 }: NotificationsMenuProps) {
   const [open, setOpen] = useState(false);
   const [readIds, setReadIds] = useState<string[]>([]);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // While open, close on a click outside the menu or on the Escape key.
+  useEffect(() => {
+    if (!open) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
 
   const items = notifications.map((item) => ({
     ...item,
@@ -53,12 +80,13 @@ export function NotificationsMenu({
   }
 
   return (
-    <div className="relative">
+    <div ref={menuRef} className="relative">
       {/* Bell button */}
       <button
         type="button"
         onClick={() => setOpen(!open)}
         aria-label={`Notifications, ${unread} unread`}
+        aria-expanded={open}
         className="relative grid size-10 place-items-center rounded-12 border border-line bg-white text-brown-2 hover:border-line-strong"
       >
         <Bell size={19} />
