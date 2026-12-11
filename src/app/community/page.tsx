@@ -46,42 +46,9 @@ export default async function CommunityPage({
         ...post,
         liked: likes.length > 0,
       }));
-      const candidates = await prisma.user.findMany({
-        where: { isVerified: true, accountStatus: "ACTIVE" },
-        select: {
-          id: true,
-          name: true,
-          image: true,
-          reviewsReceived: {
-            where: { status: "ACTIVE" },
-            select: { rating: true },
-          },
-          _count: {
-            select: {
-              sitterApplications: {
-                where: { status: "ACCEPTED", request: { status: "DONE" } },
-              },
-            },
-          },
-        },
-        take: 30,
-      });
-      sitters = candidates
-        .filter((user) => user._count.sitterApplications >= 5)
-        .map((user) => ({
-          id: user.id,
-          name: user.name,
-          image: user.image,
-          sits: user._count.sitterApplications,
-          rating: user.reviewsReceived.length
-            ? user.reviewsReceived.reduce(
-                (sum, review) => sum + review.rating,
-                0,
-              ) / user.reviewsReceived.length
-            : 0,
-        }))
-        .sort((a, b) => b.rating - a.rating)
-        .slice(0, 3);
+      const { getTrustedSitters } =
+        await import("@/lib/sitter-board/get-trusted-sitters");
+      sitters = await getTrustedSitters();
     } catch {
       unavailable = true;
     }

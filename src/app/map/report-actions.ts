@@ -5,11 +5,8 @@ import { PlaceStatus, ReportStatus } from "@/generated/prisma/client";
 import { assertNotAdmin } from "@/lib/auth/admin";
 import { getCurrentMember } from "@/lib/auth/member";
 import { prisma } from "@/lib/prisma/client";
-import {
-  isPlaceReportReason,
-  OTHER_DETAILS_MAX,
-  otherReason,
-} from "@/lib/report/place-reasons";
+import { isPlaceReportReason } from "@/lib/report/place-reasons";
+import { OTHER_DETAILS_MAX, otherReason } from "@/lib/report/other-details";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

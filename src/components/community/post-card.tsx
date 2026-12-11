@@ -16,6 +16,8 @@ import {
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
+import { ReportDialog } from "@/components/report/report-dialog";
+import { POST_REPORT_REASONS } from "@/lib/report/post-reasons";
 import { PostComposer } from "./post-composer";
 import {
   deleteCommunityPost,
@@ -67,7 +69,6 @@ export function PostCard({
   const [pending, startTransition] = useTransition();
   const [editingBusy, setEditingBusy] = useState(false);
   const [error, setError] = useState("");
-  const [reason, setReason] = useState("");
   const mine = member?.id === post.author.id;
   const firstName = post.author.name.split(" ")[0];
   const lost = post.type === "LOST_PET" && post.status === "ACTIVE";
@@ -342,63 +343,15 @@ export function PostCard({
         </Modal>
       )}
       {dialog === "report" && (
-        <Modal
-          open
+        <ReportDialog
+          title="Report this post"
+          reasons={POST_REPORT_REASONS}
+          detailsPlaceholder="Tell us what is wrong with this post"
           onClose={close}
-          title="Report post"
-          lead="Tell us what’s wrong. A moderator will review it."
-          footer={
-            <>
-              <Button variant="secondary" disabled={pending} onClick={close}>
-                Cancel
-              </Button>
-              <Button
-                loading={pending}
-                disabled={!reason}
-                onClick={() =>
-                  run(
-                    () => reportCommunityPost(post.id, reason),
-                    () => {
-                      setDialog(null);
-                      notify?.("Your report was submitted.");
-                    },
-                  )
-                }
-              >
-                Submit report
-              </Button>
-            </>
+          onSubmit={(reason, details) =>
+            reportCommunityPost(post.id, reason, details)
           }
-        >
-          <fieldset className="space-y-2">
-            <legend className="sr-only">Report reason</legend>
-            {[
-              "Spam or misleading content",
-              "Harassment or inappropriate content",
-              "Animal welfare concern",
-              "Other",
-            ].map((value) => (
-              <label
-                key={value}
-                className="flex items-center gap-2 rounded-12 border border-line p-3 text-sm"
-              >
-                <input
-                  type="radio"
-                  name={`reason-${post.id}`}
-                  checked={reason === value}
-                  onChange={() => setReason(value)}
-                  disabled={pending}
-                />
-                {value}
-              </label>
-            ))}
-          </fieldset>
-          {error && (
-            <p role="alert" className="mt-3 text-sm text-coral">
-              {error}
-            </p>
-          )}
-        </Modal>
+        />
       )}
       {(dialog === "found" || dialog === "reunited") && (
         <Modal
