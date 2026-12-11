@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { AccountStatus, VerificationStatus } from "@/generated/prisma/client";
 import { requireAdmin } from "@/lib/auth/admin";
 import { DeleteUserError, hardDeleteUser } from "@/lib/admin/delete-user";
+import { createNotification } from "@/lib/notifications/create";
 import { prisma } from "@/lib/prisma/client";
 import {
   createSignedIdDocumentUrl,
@@ -236,6 +237,17 @@ async function reviewVerification(
       error:
         "This member is no longer on Avancado, or the request could not be updated.",
     };
+  }
+
+  // Tell the member the result. The review is already saved, so a failed
+  // notification should not undo it.
+  try {
+    await createNotification({
+      userId: row.userId,
+      type: approved ? "VERIFICATION_APPROVED" : "VERIFICATION_REJECTED",
+    });
+  } catch (error) {
+    console.error("Verification notification could not be sent.", error);
   }
 
   if (row.documentPath) {
