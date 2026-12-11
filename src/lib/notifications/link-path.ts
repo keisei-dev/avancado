@@ -22,13 +22,6 @@ export function buildLinkPath(
     case "MATCH_CANCELLED":
       return "/sitter-board/applied";
 
-    case "REQUEST_COMPLETED":
-      return `/sitter-board/${requireId(target.requestId, type)}`;
-
-    case "VERIFICATION_APPROVED":
-    case "VERIFICATION_REJECTED":
-      return "/profile/me";
-
     case "NEW_MESSAGE":
       return `/messages/${requireId(target.conversationId, type)}`;
 
