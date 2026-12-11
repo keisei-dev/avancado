@@ -5,6 +5,7 @@ import { PostStatus, ReportStatus } from "@/generated/prisma/client";
 import { requireAdmin } from "@/lib/auth/admin";
 import { prisma } from "@/lib/prisma/client";
 import { createClient } from "@/lib/supabase/server";
+import { createNotification } from "@/lib/notifications/create";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -87,6 +88,24 @@ async function resolveOpenPostReports(postId: string, adminId: string) {
   });
 }
 
+async function notifyPostHidden(postId: string) {
+  try {
+    const post = await prisma.communityPost.findUnique({
+      where: { id: postId },
+      select: { authorId: true },
+    });
+    if (!post) return;
+
+    await createNotification({
+      userId: post.authorId,
+      type: "CONTENT_HIDDEN",
+      contentLabel: "your community post",
+    });
+  } catch (error) {
+    console.error("Could not send the content hidden notification.", error);
+  }
+}
+
 export async function hideCommunityPost(formData: FormData) {
   const admin = await requireAdmin();
   const postId = readId(formData, "postId");
@@ -100,6 +119,7 @@ export async function hideCommunityPost(formData: FormData) {
 
   await resolveOpenPostReports(postId, admin.id);
   await logAdminAction(admin.id, "HIDE_POST", postId);
+  await notifyPostHidden(postId);
   revalidateCommunity(postId);
 }
 
