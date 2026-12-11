@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Bell, EyeOff, Lock, LogOut, Mail, UserX } from "lucide-react";
 import { ConfirmDialog, Modal } from "@/components/ui/modal";
 import { Field } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { Input, type InputProps } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/toggle";
 import { Tab, Tabs } from "@/components/ui/tabs";
@@ -46,6 +46,25 @@ const DEACTIVATE_STEPS = [
   },
 ];
 
+function PasswordInput(props: InputProps) {
+  const [show, setShow] = useState(false);
+
+  return (
+    <span className="relative block">
+      <Input {...props} type={show ? "text" : "password"} className="pr-16" />
+      <button
+        type="button"
+        aria-label={show ? "Hide password" : "Show password"}
+        aria-pressed={show}
+        onClick={() => setShow(!show)}
+        className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1.5 text-[13px] font-semibold text-olive-dark focus-visible:shadow-focus focus-visible:outline-none"
+      >
+        {show ? "Hide" : "Show"}
+      </button>
+    </span>
+  );
+}
+
 export default function SettingForm({
   mode = "modal",
   email,
@@ -58,6 +77,17 @@ export default function SettingForm({
   // Which notification switches are ON. Kept here (not inside the tab) so the
   // choice is not lost when the member moves to another tab and back.
   const [enabled, setEnabled] = useState<NotificationGroupId[]>(enabledGroups);
+
+  // New + confirm password, so we can show a mismatch right under the field.
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [confirmTouched, setConfirmTouched] = useState(false);
+  // Wait until the member leaves the field or types enough, so it doesn't
+  // turn red while they are still typing.
+  const passwordsMismatch =
+    confirmPassword !== "" &&
+    confirmPassword !== newPassword &&
+    (confirmTouched || confirmPassword.length >= newPassword.length);
 
   function close() {
     if (mode === "page") {
@@ -144,7 +174,18 @@ export default function SettingForm({
   );
 
   const passwordForm = (
-    <form id={FORM_ID} action={formAction} className="flex flex-col gap-5">
+    <form
+      id={FORM_ID}
+      action={formAction}
+      onSubmit={(event) => {
+        // Don't send the form when the passwords don't match.
+        if (newPassword !== confirmPassword) {
+          event.preventDefault();
+          setConfirmTouched(true);
+        }
+      }}
+      className="flex flex-col gap-5"
+    >
       {/* Read-only*/}
       <Field
         id="email"
@@ -161,10 +202,9 @@ export default function SettingForm({
       </Field>
 
       <Field id="currentPassword" label="Current password" required>
-        <Input
+        <PasswordInput
           id="currentPassword"
           name="currentPassword"
-          type="password"
           autoComplete="current-password"
           required
         />
@@ -175,23 +215,32 @@ export default function SettingForm({
         hint="At least 8 characters."
         required
       >
-        <Input
+        <PasswordInput
           id="newPassword"
           name="newPassword"
-          type="password"
           autoComplete="new-password"
           minLength={8}
           required
+          value={newPassword}
+          onValueChange={setNewPassword}
         />
       </Field>
-      <Field id="confirmPassword" label="Confirm new password" required>
-        <Input
+      <Field
+        id="confirmPassword"
+        label="Confirm new password"
+        error={passwordsMismatch ? "The new passwords don't match." : undefined}
+        required
+      >
+        <PasswordInput
           id="confirmPassword"
           name="confirmPassword"
-          type="password"
           autoComplete="new-password"
           minLength={8}
           required
+          value={confirmPassword}
+          onValueChange={setConfirmPassword}
+          onBlur={() => setConfirmTouched(true)}
+          error={passwordsMismatch}
         />
       </Field>
 
