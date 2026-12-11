@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { ReportStatus, RequestStatus } from "@/generated/prisma/client";
 import { requireAdmin } from "@/lib/auth/admin";
 import { prisma } from "@/lib/prisma/client";
+import { createNotification } from "@/lib/notifications/create";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -49,6 +50,24 @@ async function resolveOpenRequestReports(requestId: string, adminId: string) {
   });
 }
 
+async function notifyRequestHidden(requestId: string) {
+  try {
+    const request = await prisma.sitterRequest.findUnique({
+      where: { id: requestId },
+      select: { authorId: true },
+    });
+    if (!request) return;
+
+    await createNotification({
+      userId: request.authorId,
+      type: "CONTENT_HIDDEN",
+      contentLabel: "your sitter request",
+    });
+  } catch (error) {
+    console.error("Could not send the content hidden notification.", error);
+  }
+}
+
 export async function hideSitterRequest(formData: FormData) {
   const admin = await requireAdmin();
   const requestId = readId(formData, "requestId");
@@ -62,6 +81,7 @@ export async function hideSitterRequest(formData: FormData) {
 
   await resolveOpenRequestReports(requestId, admin.id);
   await logAdminAction(admin.id, "HIDE_REQUEST", requestId);
+  await notifyRequestHidden(requestId);
   revalidateSitter(requestId);
 }
 
