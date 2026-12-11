@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
-import { ArrowRight, Mail } from "lucide-react";
+import { useActionState, useId, useState } from "react";
+import { ArrowRight, Eye, EyeOff, Mail } from "lucide-react";
 import {
   loginMember,
   signupMember,
@@ -314,6 +314,48 @@ function ForgotPasswordForm({ onClose }: { onClose: () => void }) {
   );
 }
 
+function ResetPasswordField({
+  name,
+  title,
+  placeholder,
+}: {
+  name: string;
+  title: string;
+  placeholder?: string;
+}) {
+  const id = useId();
+  const [visible, setVisible] = useState(false);
+  const Icon = visible ? EyeOff : Eye;
+
+  return (
+    <div className={label}>
+      <label htmlFor={id}>{title}</label>
+      <span className="relative">
+        <input
+          id={id}
+          className={`${field} pr-12`}
+          name={name}
+          type={visible ? "text" : "password"}
+          autoComplete="new-password"
+          required
+          minLength={8}
+          maxLength={1024}
+          placeholder={placeholder}
+        />
+        <button
+          type="button"
+          aria-label={`${visible ? "Hide" : "Show"} ${title.toLowerCase()}`}
+          aria-controls={id}
+          onClick={() => setVisible((current) => !current)}
+          className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded text-olive-dark focus-visible:shadow-focus focus-visible:outline-none"
+        >
+          <Icon size={18} aria-hidden="true" />
+        </button>
+      </span>
+    </div>
+  );
+}
+
 export function ResetPasswordForm() {
   const [state, action, pending] = useActionState(resetPassword, initialState);
   return (
@@ -333,31 +375,12 @@ export function ResetPasswordForm() {
         </>
       ) : (
         <>
-          <label className={label}>
-            New password
-            <input
-              className={field}
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              required
-              minLength={8}
-              maxLength={1024}
-              placeholder="At least 8 characters"
-            />
-          </label>
-          <label className={label}>
-            Confirm password
-            <input
-              className={field}
-              name="confirmPassword"
-              type="password"
-              autoComplete="new-password"
-              required
-              minLength={8}
-              maxLength={1024}
-            />
-          </label>
+          <ResetPasswordField
+            name="password"
+            title="New password"
+            placeholder="At least 8 characters"
+          />
+          <ResetPasswordField name="confirmPassword" title="Confirm password" />
           <ErrorMessage message={state.error} />
           <Button type="submit" loading={pending}>
             Update password

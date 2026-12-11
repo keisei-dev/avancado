@@ -1,3 +1,5 @@
+import { OTHER_PREFIX } from "./other-details";
+
 export const PLACE_REPORT_REASONS = [
   {
     label: "No longer pet-friendly",
@@ -16,17 +18,8 @@ export const PLACE_REPORT_REASONS = [
 
 export type PlaceReportReason = (typeof PLACE_REPORT_REASONS)[number]["label"];
 
-export const OTHER_DETAILS_MAX = 300;
-
-// "Other" is saved as "Other: <details>"
-const OTHER_PREFIX = "Other: ";
-
 export function isPlaceReportReason(value: string): value is PlaceReportReason {
   return PLACE_REPORT_REASONS.some((reason) => reason.label === value);
-}
-
-export function otherReason(details: string) {
-  return `${OTHER_PREFIX}${details}`;
 }
 
 export function splitPlaceReason(reason: string) {

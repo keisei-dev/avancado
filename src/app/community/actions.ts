@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { assertNotAdmin } from "@/lib/auth/admin";
 import { getCurrentMember } from "@/lib/auth/member";
+import { OTHER_DETAILS_MAX, otherReason } from "@/lib/report/other-details";
+import { POST_REPORT_REASONS } from "@/lib/report/post-reasons";
 import { createClient } from "@/lib/supabase/server";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -183,20 +185,29 @@ export async function markPetFound(postId: string) {
   }
 }
 
-export async function reportCommunityPost(postId: string, reason: string) {
+export async function reportCommunityPost(
+  postId: string,
+  reason: string,
+  details?: string,
+) {
   const blocked = await assertNotAdmin();
   if (blocked) return { error: blocked };
   const member = await getCurrentMember();
   if (!member || !uuid.test(postId)) return { error: "Please sign in." };
-  if (
-    ![
-      "Spam or misleading content",
-      "Harassment or inappropriate content",
-      "Animal welfare concern",
-      "Other",
-    ].includes(reason)
-  )
+  if (!POST_REPORT_REASONS.some((item) => item.label === reason)) {
     return { error: "Choose a reason." };
+  }
+
+  let savedReason = reason;
+  if (reason === "Other") {
+    const description = typeof details === "string" ? details.trim() : "";
+    if (!description) return { error: "Tell us what is wrong." };
+    if (description.length > OTHER_DETAILS_MAX) {
+      return { error: `Use at most ${OTHER_DETAILS_MAX} characters.` };
+    }
+    savedReason = otherReason(description);
+  }
+
   try {
     const { prisma } = await import("@/lib/prisma/client");
     const post = await prisma.communityPost.findFirst({
@@ -209,7 +220,7 @@ export async function reportCommunityPost(postId: string, reason: string) {
     });
     if (!post) return { error: "Post not found." };
     await prisma.report.create({
-      data: { postId, reporterId: member.id, reason },
+      data: { postId, reporterId: member.id, reason: savedReason },
     });
     return { error: "" };
   } catch {
