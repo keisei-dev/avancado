@@ -396,7 +396,7 @@ export function UsersBoard({
                 25: usersListHref({ q, filter, perPage: 25 }),
               }}
             />
-            <nav aria-label="Pages" className="flex items-center gap-1">
+            <nav aria-label="Pages" className="flex flex-wrap items-center gap-1">
               {list.page <= 1 ? (
                 <span className="grid h-8 w-8 place-items-center rounded-10 border border-line text-muted opacity-45">
                   <ChevronLeft size={16} aria-hidden="true" />

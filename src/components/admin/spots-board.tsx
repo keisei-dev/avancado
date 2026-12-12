@@ -283,7 +283,7 @@ export function SpotsBoard({
             })}
           </div>
 
-          <div className="mt-4 flex gap-3">
+          <div className="mt-4 flex flex-wrap gap-3">
             <SearchField
               label="Search places"
               placeholder="Search places..."
