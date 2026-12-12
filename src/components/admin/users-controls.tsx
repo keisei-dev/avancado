@@ -32,7 +32,7 @@ export function UsersPerPageSelect({
             router.push(hrefs[next]);
           }
         }}
-        className="h-8 rounded-10 border border-line bg-white px-2 text-[13px] font-medium text-brown"
+        className="h-10 rounded-10 border border-line bg-white px-2 text-[13px] font-medium text-brown sm:h-8"
       >
         <option value={5}>5</option>
         <option value={10}>10</option>

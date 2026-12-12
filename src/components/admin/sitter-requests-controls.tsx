@@ -241,7 +241,7 @@ export function ViewSitterRequestButton({ request }: { request: ViewRequest }) {
                       key={report.id}
                       className="flex flex-wrap items-center justify-between gap-2"
                     >
-                      <span className="text-[13px]">
+                      <span className="min-w-0 text-[13px] break-words">
                         {report.reason}
                         {" · "}
                         <RelativePostedAt at={report.createdAt} dayLabel />

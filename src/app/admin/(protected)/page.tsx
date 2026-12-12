@@ -39,7 +39,7 @@ async function DashboardContent({ searchParams }: PageProps<"/admin">) {
         from={from}
         to={to}
       />
-      <div className="mt-6 grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-6 grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {stats.metrics.map((metric) => (
           <StatCard
             key={metric.key}

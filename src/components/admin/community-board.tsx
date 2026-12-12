@@ -89,6 +89,94 @@ function PostThumb({ post }: { post: AdminCommunityPost }) {
   );
 }
 
+// Taller buttons on touch layouts; the table keeps the compact desktop size
+const CARD_TAP = "[&_button]:min-h-10 [&_button]:px-3.5";
+
+function PostBadges({ post }: { post: AdminCommunityPost }) {
+  const hidden = post.status === PostStatus.HIDDEN;
+  const reportCount = post.openReports.length;
+  const reportReason = post.openReports[0]?.reason;
+  if (reportCount === 0 && !hidden) return null;
+  return (
+    <div className="mt-1.5 flex min-w-0 flex-wrap gap-1">
+      {reportCount > 0 ? (
+        <span className={cn(PILL_BADGE, "max-w-full bg-coral-soft text-coral")}>
+          <Flag size={12} strokeWidth={2.4} aria-hidden="true" />
+          <span className="min-w-0 truncate">
+            {reportCount === 1 ? "1 report" : `${reportCount} reports`}
+            {reportReason ? ` · ${reportReason}` : ""}
+          </span>
+        </span>
+      ) : null}
+      {hidden ? (
+        <span className={cn(PILL_BADGE, "bg-cream text-muted")}>Hidden</span>
+      ) : null}
+    </div>
+  );
+}
+
+function PostActions({ post }: { post: AdminCommunityPost }) {
+  const hidden = post.status === PostStatus.HIDDEN;
+  const author = post.author.name.trim() || "Member";
+  return (
+    <>
+      <ViewCommunityPostButton post={post} />
+      {hidden ? (
+        <form action={restoreCommunityPost}>
+          <input type="hidden" name="postId" value={post.id} />
+          <ActionButton aria-label={`Unhide post by ${author}`}>
+            <Eye size={15} aria-hidden="true" />
+            Unhide
+          </ActionButton>
+        </form>
+      ) : (
+        <form action={hideCommunityPost}>
+          <input type="hidden" name="postId" value={post.id} />
+          <ActionButton aria-label={`Hide post by ${author}`}>
+            <EyeOff size={15} aria-hidden="true" />
+            Hide
+          </ActionButton>
+        </form>
+      )}
+      <DeleteCommunityPostButton postId={post.id} />
+    </>
+  );
+}
+
+// Below lg the table becomes a card list, so captions and actions never clip
+function PostCard({ post }: { post: AdminCommunityPost }) {
+  const author = post.author.name.trim() || "Member";
+  return (
+    <li className="flex min-w-0 flex-col gap-3 rounded-16 border border-line bg-white p-4">
+      <div className="flex min-w-0 gap-3">
+        <span className="shrink-0">
+          <PostThumb post={post} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold break-words text-brown">
+            {author}
+          </p>
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px] text-muted">
+            <RelativePostedAt at={post.createdAt} />
+            <span className="inline-flex items-center gap-1 font-semibold text-peach-ink">
+              <Heart size={13} fill="currentColor" aria-hidden="true" />
+              {post.likeCount}
+              <span className="sr-only">paws</span>
+            </span>
+          </p>
+          <PostBadges post={post} />
+        </div>
+      </div>
+      <p className="line-clamp-3 text-sm leading-6 break-words text-brown-2">
+        {post.caption}
+      </p>
+      <div className={cn("mt-auto flex flex-wrap gap-2", CARD_TAP)}>
+        <PostActions post={post} />
+      </div>
+    </li>
+  );
+}
+
 export function CommunityBoard({
   list,
   q,
@@ -158,7 +246,7 @@ export function CommunityBoard({
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-2.5">
-        <div className="min-w-[240px] max-w-[360px] flex-[1_1_280px]">
+        <div className="w-full sm:w-auto sm:max-w-[360px] sm:min-w-[240px] sm:flex-[1_1_280px]">
           <AdminSearchField
             pathname="/admin/community"
             label="Search by author, pet, caption or place"
@@ -225,140 +313,83 @@ export function CommunityBoard({
             />
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[960px] table-fixed text-left">
-              <colgroup>
-                <col className="w-[11%]" />
-                <col className="w-[18%]" />
-                <col className="w-[28%]" />
-                <col className="w-[8%]" />
-                <col className="w-[13%]" />
-                <col className="w-[22%]" />
-              </colgroup>
-              <thead>
-                <tr className="border-b border-line bg-ivory text-[11px] font-semibold tracking-[0.08em] text-muted uppercase">
-                  <th className="px-4 py-3 font-semibold">Thumbnail</th>
-                  <th className="px-4 py-3 font-semibold">Author / Pet</th>
-                  <th className="px-4 py-3 font-semibold">Caption</th>
-                  <th className="px-4 py-3 font-semibold">Paws</th>
-                  <th className="px-4 py-3 font-semibold">Posted</th>
-                  <th className="px-4 py-3 font-semibold">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {list.posts.map((post) => {
-                  const hidden = post.status === PostStatus.HIDDEN;
-                  const reported = post.openReports.length > 0;
-                  const author = post.author.name.trim() || "Member";
-                  const reportCount = post.openReports.length;
-                  const reportReason = post.openReports[0]?.reason;
-                  return (
-                    <tr
-                      key={post.id}
-                      className="border-b border-line last:border-0 hover:bg-row-hover"
-                    >
-                      <td className="px-4 py-3.5 align-middle">
-                        <PostThumb post={post} />
-                      </td>
-                      <td className="px-4 py-3.5 align-middle">
-                        <p className="truncate text-sm font-semibold text-brown">
-                          {author}
-                        </p>
-                        {/* TODO: CommunityPost has no petId; pets belong to User / SitterRequest only. */}
-                      </td>
-                      <td className="px-4 py-3.5 align-middle">
-                        <p className="line-clamp-4 text-sm leading-6 text-brown-2">
-                          {post.caption}
-                        </p>
-                        {reported || hidden ? (
-                          <div className="mt-1.5 flex flex-wrap gap-1">
-                            {reported ? (
-                              <span
-                                className={cn(
-                                  PILL_BADGE,
-                                  "max-w-full bg-coral-soft text-coral",
-                                )}
-                              >
-                                <Flag
-                                  size={12}
-                                  strokeWidth={2.4}
-                                  aria-hidden="true"
-                                />
-                                <span className="min-w-0 truncate">
-                                  {reportCount === 1
-                                    ? "1 report"
-                                    : `${reportCount} reports`}
-                                  {reportReason ? ` · ${reportReason}` : ""}
-                                </span>
-                              </span>
-                            ) : null}
-                            {hidden ? (
-                              <span
-                                className={cn(
-                                  PILL_BADGE,
-                                  "bg-cream text-muted",
-                                )}
-                              >
-                                Hidden
-                              </span>
-                            ) : null}
+          <>
+            <ul className="grid gap-3 bg-ivory/40 p-3 md:grid-cols-2 lg:hidden">
+              {list.posts.map((post) => (
+                <PostCard key={post.id} post={post} />
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto lg:block">
+              <table className="w-full text-left xl:table-fixed">
+                <colgroup>
+                  <col className="w-[11%]" />
+                  <col className="w-[18%]" />
+                  <col className="w-[28%]" />
+                  <col className="w-[8%]" />
+                  <col className="w-[13%]" />
+                  <col className="w-[22%]" />
+                </colgroup>
+                <thead>
+                  <tr className="border-b border-line bg-ivory text-[11px] font-semibold tracking-[0.08em] text-muted uppercase">
+                    <th className="px-4 py-3 font-semibold">
+                      <span className="xl:hidden">Photo</span>
+                      <span className="hidden xl:inline">Thumbnail</span>
+                    </th>
+                    <th className="px-4 py-3 font-semibold">Author / Pet</th>
+                    <th className="px-4 py-3 font-semibold">Caption</th>
+                    <th className="px-4 py-3 font-semibold">Paws</th>
+                    <th className="px-4 py-3 font-semibold">Posted</th>
+                    <th className="px-4 py-3 font-semibold">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {list.posts.map((post) => {
+                    const author = post.author.name.trim() || "Member";
+                    return (
+                      <tr
+                        key={post.id}
+                        className="border-b border-line last:border-0 hover:bg-row-hover"
+                      >
+                        <td className="px-4 py-3.5 align-middle max-xl:w-24 max-xl:min-w-24">
+                          <PostThumb post={post} />
+                        </td>
+                        <td className="px-4 py-3.5 align-middle">
+                          <p className="text-sm font-semibold text-brown">
+                            {author}
+                          </p>
+                          {/* TODO: CommunityPost has no petId; pets belong to User / SitterRequest only. */}
+                        </td>
+                        <td className="px-4 py-3.5 align-middle max-xl:w-full max-xl:max-w-0">
+                          <p className="line-clamp-4 text-sm leading-6 break-words text-brown-2">
+                            {post.caption}
+                          </p>
+                          <PostBadges post={post} />
+                        </td>
+                        <td className="px-4 py-3.5 align-middle">
+                          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-peach-ink">
+                            <Heart
+                              size={15}
+                              fill="currentColor"
+                              aria-hidden="true"
+                            />
+                            {post.likeCount}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3.5 align-middle text-sm text-brown">
+                          <RelativePostedAt at={post.createdAt} />
+                        </td>
+                        <td className="px-4 py-3.5 align-middle">
+                          <div className="flex flex-wrap gap-1.5">
+                            <PostActions post={post} />
                           </div>
-                        ) : null}
-                      </td>
-                      <td className="px-4 py-3.5 align-middle">
-                        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-peach-ink">
-                          <Heart
-                            size={15}
-                            fill="currentColor"
-                            aria-hidden="true"
-                          />
-                          {post.likeCount}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3.5 align-middle text-sm whitespace-nowrap text-brown">
-                        <RelativePostedAt at={post.createdAt} />
-                      </td>
-                      <td className="px-4 py-3.5 align-middle">
-                        <div className="flex min-w-[176px] flex-wrap gap-1.5">
-                          <ViewCommunityPostButton post={post} />
-                          {hidden ? (
-                            <form action={restoreCommunityPost}>
-                              <input
-                                type="hidden"
-                                name="postId"
-                                value={post.id}
-                              />
-                              <ActionButton
-                                aria-label={`Unhide post by ${author}`}
-                              >
-                                <Eye size={15} aria-hidden="true" />
-                                Unhide
-                              </ActionButton>
-                            </form>
-                          ) : (
-                            <form action={hideCommunityPost}>
-                              <input
-                                type="hidden"
-                                name="postId"
-                                value={post.id}
-                              />
-                              <ActionButton
-                                aria-label={`Hide post by ${author}`}
-                              >
-                                <EyeOff size={15} aria-hidden="true" />
-                                Hide
-                              </ActionButton>
-                            </form>
-                          )}
-                          <DeleteCommunityPostButton postId={post.id} />
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
 
         <div className="flex flex-col gap-3 border-t border-line bg-ivory/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
@@ -376,7 +407,10 @@ export function CommunityBoard({
                 25: communityListHref({ ...hrefOpts, perPage: 25 }),
               }}
             />
-            <nav aria-label="Pages" className="flex items-center gap-1">
+            <nav
+              aria-label="Pages"
+              className="flex flex-wrap items-center gap-1 max-sm:[&>*]:h-10 max-sm:[&>*]:min-w-10"
+            >
               {list.page <= 1 ? (
                 <span className="grid h-8 w-8 place-items-center rounded-10 border border-line text-muted opacity-45">
                   <ChevronLeft size={16} aria-hidden="true" />

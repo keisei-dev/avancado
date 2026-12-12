@@ -244,7 +244,7 @@ function CommunityPostViewDialog({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-[rgb(36_28_20/0.42)] p-5 backdrop-blur-[4px]"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[rgb(36_28_20/0.42)] p-4 backdrop-blur-[4px] sm:p-5"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -255,7 +255,7 @@ function CommunityPostViewDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="relative w-full max-w-[540px] shrink-0 max-h-[calc(100vh-40px)] overflow-y-auto rounded-20 bg-white p-8 text-brown shadow-overlay outline-none"
+        className="relative max-h-[calc(100dvh-32px)] w-full max-w-[540px] shrink-0 overflow-y-auto rounded-20 bg-white p-5 text-brown shadow-overlay outline-none sm:max-h-[calc(100dvh-40px)] sm:p-8"
       >
         <button
           type="button"
@@ -271,7 +271,7 @@ function CommunityPostViewDialog({
           <img
             src={imageUrl}
             alt=""
-            className="mb-5 h-[280px] w-full rounded-16 object-cover"
+            className="mb-5 h-[200px] w-full rounded-16 object-cover sm:h-[280px]"
           />
         ) : null}
 
@@ -281,11 +281,11 @@ function CommunityPostViewDialog({
           </p>
           <h2
             id={titleId}
-            className="font-display mt-1 mr-10 mb-2 text-[24px] leading-[1.3] font-bold tracking-[-0.02em] text-brown"
+            className="font-display mt-1 mr-10 mb-2 text-[24px] leading-[1.3] font-bold tracking-[-0.02em] break-words text-brown"
           >
             {author}
           </h2>
-          <p className="mb-[22px] text-[15px] leading-[1.6] font-normal whitespace-pre-wrap text-muted">
+          <p className="mb-[22px] text-[15px] leading-[1.6] font-normal break-words whitespace-pre-wrap text-muted">
             {post.caption}
           </p>
           <div className="mb-4 grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-2.5">
@@ -317,7 +317,7 @@ function CommunityPostViewDialog({
               ))}
             </section>
           )}
-          <div className="mt-[26px] flex justify-end gap-2.5 border-t border-line pt-5">
+          <div className="mt-[26px] flex flex-wrap justify-end gap-2.5 border-t border-line pt-5">
             <form
               action={hidden ? restoreCommunityPost : hideCommunityPost}
               onSubmit={onClose}

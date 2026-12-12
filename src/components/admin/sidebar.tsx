@@ -37,7 +37,7 @@ export function AdminSidebar({
         onClick={onClose}
       />
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[264px] flex-col bg-sidebar px-3.5 py-5 text-white transition-transform duration-200 md:sticky md:top-0 md:z-auto md:h-dvh md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-[264px] max-w-[85vw] flex-col overflow-y-auto overscroll-contain bg-sidebar px-3.5 py-5 text-white transition-transform duration-200 md:sticky md:top-0 md:z-auto md:h-dvh md:translate-x-0 ${
           open
             ? "translate-x-0 shadow-lg"
             : "-translate-x-full md:translate-x-0"
