@@ -88,6 +88,118 @@ function StatusBadge({ status }: { status: RequestStatus }) {
   );
 }
 
+type SitterRequestRow = AdminSitterListResult["requests"][number];
+
+// Taller buttons on touch layouts; the table keeps the compact desktop size
+const CARD_TAP = "[&_button]:min-h-10 [&_button]:px-3.5";
+
+function ownerName(request: SitterRequestRow) {
+  return request.author.name.trim() || "Member";
+}
+
+function OwnerAvatar({ owner }: { owner: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="grid size-8 shrink-0 place-items-center rounded-full bg-sage text-sm font-semibold text-olive"
+    >
+      {(owner.split(/\s+/)[0]?.[0] ?? "?").toUpperCase()}
+    </span>
+  );
+}
+
+function ReportBadge({ request }: { request: SitterRequestRow }) {
+  const reportCount = request.openReports.length;
+  if (reportCount === 0) return null;
+  const reportReason = request.openReports[0]?.reason;
+  return (
+    <span
+      className={cn(PILL_BADGE, "mt-1.5 max-w-full bg-coral-soft text-coral")}
+    >
+      <Flag size={12} strokeWidth={2.4} aria-hidden="true" />
+      <span className="min-w-0 truncate">
+        {reportCount === 1 ? "1 report" : `${reportCount} reports`}
+        {reportReason ? ` · ${reportReason}` : ""}
+      </span>
+    </span>
+  );
+}
+
+function RequestActions({ request }: { request: SitterRequestRow }) {
+  const hidden = request.status === RequestStatus.HIDDEN;
+  return (
+    <>
+      <ViewSitterRequestButton request={request} />
+      {hidden ? (
+        <SitterRequestActionForm
+          action={restoreSitterRequest}
+          message="Request is visible again."
+        >
+          <input type="hidden" name="requestId" value={request.id} />
+          <ActionButton aria-label={`Unhide request ${request.title}`}>
+            <Eye size={15} aria-hidden="true" />
+            Unhide
+          </ActionButton>
+        </SitterRequestActionForm>
+      ) : (
+        <SitterRequestActionForm
+          action={hideSitterRequest}
+          message="Request hidden."
+        >
+          <input type="hidden" name="requestId" value={request.id} />
+          <ActionButton aria-label={`Hide request ${request.title}`}>
+            <EyeOff size={15} aria-hidden="true" />
+            Hide
+          </ActionButton>
+        </SitterRequestActionForm>
+      )}
+      <DeleteSitterRequestButton requestId={request.id} />
+    </>
+  );
+}
+
+// Below lg the table becomes a card list, so titles and actions never clip
+function RequestCard({ request }: { request: SitterRequestRow }) {
+  const owner = ownerName(request);
+  return (
+    <li className="flex min-w-0 flex-col gap-3 rounded-16 border border-line bg-white p-4">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[13px] font-bold text-brown" title={request.id}>
+          {shortRequestId(request.id)}
+        </span>
+        <StatusBadge status={request.status} />
+      </div>
+      <div className="min-w-0">
+        <p className="line-clamp-2 text-sm leading-6 font-semibold break-words text-brown">
+          {request.title}
+        </p>
+        <ReportBadge request={request} />
+      </div>
+      <div className="flex min-w-0 items-center gap-2">
+        <OwnerAvatar owner={owner} />
+        <p className="min-w-0 text-sm break-words text-brown-2">{owner}</p>
+      </div>
+      <dl className="grid grid-cols-2 gap-2 text-[13px]">
+        <div className="rounded-12 bg-ivory px-3 py-2">
+          <dt className="text-muted">Posted</dt>
+          <dd className="font-semibold text-brown">
+            <RelativePostedAt at={request.createdAt} />
+          </dd>
+        </div>
+        <div className="rounded-12 bg-ivory px-3 py-2">
+          <dt className="text-muted">Sitting date</dt>
+          <dd className="font-semibold text-brown">
+            {formatSittingDate(request.startAt)}
+          </dd>
+        </div>
+      </dl>
+      <div className={cn("mt-auto flex flex-wrap gap-2", CARD_TAP)}>
+        <RequestActions request={request} />
+      </div>
+    </li>
+  );
+}
+
 export function SitterRequestsBoard({
   list,
   q,
@@ -158,7 +270,7 @@ export function SitterRequestsBoard({
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-2.5">
-          <div className="min-w-[240px] max-w-[360px] flex-[1_1_280px]">
+          <div className="w-full sm:w-auto sm:max-w-[360px] sm:min-w-[240px] sm:flex-[1_1_280px]">
             <AdminSearchField
               pathname="/admin/sitter-requests"
               label="Search by title, owner, area or ID"
@@ -225,149 +337,97 @@ export function SitterRequestsBoard({
               />
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[960px] table-fixed text-left">
-                <colgroup>
-                  <col className="w-[12%]" />
-                  <col className="w-[18%]" />
-                  <col className="w-[28%]" />
-                  <col className="w-[12%]" />
-                  <col className="w-[12%]" />
-                  <col className="w-[10%]" />
-                  <col className="w-[18%]" />
-                </colgroup>
-                <thead>
-                  <tr className="border-b border-line bg-ivory text-[11px] font-semibold tracking-[0.08em] text-muted uppercase">
-                    <th className="px-4 py-3 font-semibold">Post ID</th>
-                    <th className="px-4 py-3 font-semibold">
-                      Author / Pet Owner
-                    </th>
-                    <th className="px-4 py-3 font-semibold">Title</th>
-                    <th className="px-4 py-3 font-semibold">Posted</th>
-                    <th className="px-4 py-3 font-semibold">Sitting date</th>
-                    <th className="px-4 py-3 font-semibold">Status</th>
-                    <th className="px-4 py-3 font-semibold">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {list.requests.map((request) => {
-                    const hidden = request.status === RequestStatus.HIDDEN;
-                    const reported = request.openReports.length > 0;
-                    const owner = request.author.name.trim() || "Member";
-                    const reportCount = request.openReports.length;
-                    const reportReason = request.openReports[0]?.reason;
-                    return (
-                      <tr
-                        key={request.id}
-                        className="border-b border-line last:border-0 hover:bg-row-hover"
-                      >
-                        <td className="px-4 py-3.5 align-middle">
-                          <span
-                            className="text-sm font-bold text-brown"
-                            title={request.id}
-                          >
-                            {shortRequestId(request.id)}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3.5 align-middle">
-                          <div className="flex items-center gap-2">
+            <>
+              <ul className="grid gap-3 bg-ivory/40 p-3 md:grid-cols-2 lg:hidden">
+                {list.requests.map((request) => (
+                  <RequestCard key={request.id} request={request} />
+                ))}
+              </ul>
+              <div className="hidden overflow-x-auto lg:block">
+                {/* Below xl the content area is ~700px, so Posted folds under the title */}
+                <table className="w-full text-left xl:table-fixed">
+                  <thead>
+                    <tr className="border-b border-line bg-ivory text-[11px] font-semibold tracking-[0.08em] text-muted uppercase">
+                      <th className="px-4 py-3 font-semibold xl:w-[12%]">
+                        Post ID
+                      </th>
+                      <th className="px-4 py-3 font-semibold xl:w-[18%]">
+                        Author / Pet Owner
+                      </th>
+                      <th className="px-4 py-3 font-semibold xl:w-[28%]">
+                        Title
+                      </th>
+                      <th className="hidden px-4 py-3 font-semibold xl:table-cell xl:w-[12%]">
+                        Posted
+                      </th>
+                      <th className="px-4 py-3 font-semibold xl:w-[12%]">
+                        Sitting date
+                      </th>
+                      <th className="px-4 py-3 font-semibold xl:w-[10%]">
+                        Status
+                      </th>
+                      <th className="px-4 py-3 font-semibold xl:w-[18%]">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {list.requests.map((request) => {
+                      const owner = ownerName(request);
+                      return (
+                        <tr
+                          key={request.id}
+                          className="border-b border-line last:border-0 hover:bg-row-hover"
+                        >
+                          <td className="px-4 py-3.5 align-middle">
                             <span
-                              aria-hidden="true"
-                              className="grid size-8 shrink-0 place-items-center rounded-full bg-sage text-sm font-semibold text-olive"
+                              className="text-sm font-bold whitespace-nowrap text-brown"
+                              title={request.id}
                             >
-                              {(
-                                owner.split(/\s+/)[0]?.[0] ?? "?"
-                              ).toUpperCase()}
+                              {shortRequestId(request.id)}
                             </span>
-                            <p className="text-sm font-semibold leading-5 text-brown">
-                              {owner}
+                          </td>
+                          <td className="px-4 py-3.5 align-middle">
+                            <div className="flex min-w-0 items-center gap-2">
+                              <OwnerAvatar owner={owner} />
+                              <p className="min-w-0 text-sm leading-5 font-semibold text-brown">
+                                {owner}
+                              </p>
+                            </div>
+                          </td>
+                          <td className="px-4 py-3.5 align-middle max-xl:w-full max-xl:max-w-0">
+                            <p className="line-clamp-2 text-sm leading-6 break-words text-brown-2">
+                              {request.title}
                             </p>
-                          </div>
-                        </td>
-                        <td className="px-4 py-3.5 align-middle">
-                          <p className="line-clamp-2 text-sm leading-6 text-brown-2">
-                            {request.title}
-                          </p>
-                          {reported ? (
-                            <span
-                              className={cn(
-                                PILL_BADGE,
-                                "mt-1.5 max-w-full bg-coral-soft text-coral",
-                              )}
-                            >
-                              <Flag
-                                size={12}
-                                strokeWidth={2.4}
-                                aria-hidden="true"
-                              />
-                              <span className="min-w-0 truncate">
-                                {reportCount === 1
-                                  ? "1 report"
-                                  : `${reportCount} reports`}
-                                {reportReason ? ` · ${reportReason}` : ""}
-                              </span>
-                            </span>
-                          ) : null}
-                        </td>
-                        <td className="px-4 py-3.5 align-middle text-sm whitespace-nowrap">
-                          <RelativePostedAt
-                            at={request.createdAt}
-                            className="text-muted"
-                          />
-                        </td>
-                        <td className="px-4 py-3.5 align-middle text-sm whitespace-nowrap text-brown">
-                          {formatSittingDate(request.startAt)}
-                        </td>
-                        <td className="px-4 py-3.5 align-middle">
-                          <StatusBadge status={request.status} />
-                        </td>
-                        <td className="px-4 py-3.5 align-middle">
-                          <div className="flex min-w-[176px] flex-wrap gap-1.5">
-                            <ViewSitterRequestButton request={request} />
-                            {hidden ? (
-                              <SitterRequestActionForm
-                                action={restoreSitterRequest}
-                                message="Request is visible again."
-                              >
-                                <input
-                                  type="hidden"
-                                  name="requestId"
-                                  value={request.id}
-                                />
-                                <ActionButton
-                                  aria-label={`Unhide request ${request.title}`}
-                                >
-                                  <Eye size={15} aria-hidden="true" />
-                                  Unhide
-                                </ActionButton>
-                              </SitterRequestActionForm>
-                            ) : (
-                              <SitterRequestActionForm
-                                action={hideSitterRequest}
-                                message="Request hidden."
-                              >
-                                <input
-                                  type="hidden"
-                                  name="requestId"
-                                  value={request.id}
-                                />
-                                <ActionButton
-                                  aria-label={`Hide request ${request.title}`}
-                                >
-                                  <EyeOff size={15} aria-hidden="true" />
-                                  Hide
-                                </ActionButton>
-                              </SitterRequestActionForm>
-                            )}
-                            <DeleteSitterRequestButton requestId={request.id} />
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                            <p className="mt-0.5 text-[12px] text-muted xl:hidden">
+                              Posted <RelativePostedAt at={request.createdAt} />
+                            </p>
+                            <ReportBadge request={request} />
+                          </td>
+                          <td className="hidden px-4 py-3.5 align-middle text-sm xl:table-cell">
+                            <RelativePostedAt
+                              at={request.createdAt}
+                              className="text-muted"
+                            />
+                          </td>
+                          <td className="px-4 py-3.5 align-middle text-sm whitespace-nowrap text-brown">
+                            {formatSittingDate(request.startAt)}
+                          </td>
+                          <td className="px-4 py-3.5 align-middle">
+                            <StatusBadge status={request.status} />
+                          </td>
+                          <td className="px-4 py-3.5 align-middle">
+                            <div className="flex flex-wrap gap-1.5">
+                              <RequestActions request={request} />
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
 
           <div className="flex flex-col gap-3 border-t border-line bg-ivory/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
@@ -385,7 +445,10 @@ export function SitterRequestsBoard({
                   25: sitterListHref({ ...hrefOpts, perPage: 25 }),
                 }}
               />
-              <nav aria-label="Pages" className="flex items-center gap-1">
+              <nav
+                aria-label="Pages"
+                className="flex flex-wrap items-center gap-1 max-sm:[&>*]:h-10 max-sm:[&>*]:min-w-10"
+              >
                 {list.page <= 1 ? (
                   <span className="grid h-8 w-8 place-items-center rounded-10 border border-line text-muted opacity-45">
                     <ChevronLeft size={16} aria-hidden="true" />

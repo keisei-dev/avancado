@@ -168,7 +168,7 @@ export function AdminRangePills({
           <div
             role="dialog"
             aria-label="Custom date range"
-            className="absolute right-0 z-30 mt-2 grid w-[300px] max-w-[calc(100vw-2rem)] gap-3 rounded-16 bg-white p-4 shadow-raised"
+            className="absolute right-0 z-30 mt-2 grid w-[300px] max-w-[calc(100vw-2rem)] gap-3 rounded-16 bg-white p-4 shadow-raised max-sm:fixed max-sm:inset-x-4 max-sm:w-auto max-sm:max-w-none"
           >
             <p className="text-sm font-semibold text-brown">Custom range</p>
             <div className="grid grid-cols-2 gap-2.5">

@@ -50,6 +50,9 @@ type UsersBoardProps = {
   filter: AdminUserFilter;
 };
 
+// Taller buttons on touch layouts; the table keeps the compact desktop size
+const CARD_TAP = "[&_button]:min-h-10 [&_button]:px-3.5";
+
 const PILL_BADGE =
   "inline-flex min-h-6 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold leading-none";
 
@@ -116,6 +119,87 @@ function ActionButton({
   );
 }
 
+function UserRowActions({
+  user,
+  name,
+  isSelf,
+}: {
+  user: AdminManagedUser;
+  name: string;
+  isSelf: boolean;
+}) {
+  const hidden = user.accountStatus === AccountStatus.HIDDEN;
+  return (
+    <>
+      {hidden ? (
+        <form action={restoreUser}>
+          <input type="hidden" name="userId" value={user.id} />
+          <ActionButton
+            className="border-line bg-white text-brown-2"
+            aria-label={`Unhide ${name}`}
+          >
+            <Eye size={14} aria-hidden="true" />
+            Unhide
+          </ActionButton>
+        </form>
+      ) : (
+        <form action={hideUser}>
+          <input type="hidden" name="userId" value={user.id} />
+          <ActionButton
+            disabled={isSelf}
+            className="border-line bg-white text-brown-2"
+            aria-label={`Hide ${name}`}
+          >
+            <EyeOff size={14} aria-hidden="true" />
+            Hide
+          </ActionButton>
+        </form>
+      )}
+      <DeleteUserButton
+        userId={user.id}
+        userName={name}
+        disabled={isSelf || user.role === "ADMIN"}
+      />
+    </>
+  );
+}
+
+// Below lg the table becomes a card list, so long emails and actions never clip
+function UserCard({
+  user,
+  currentAdminId,
+}: {
+  user: AdminManagedUser;
+  currentAdminId: string;
+}) {
+  const name = memberDisplayName(user);
+  return (
+    <li className="flex min-w-0 flex-col gap-3 rounded-16 border border-line bg-white p-4">
+      <div className="flex min-w-0 items-start gap-3">
+        <Avatar name={name} size="md" verified={user.isVerified} />
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold break-words text-brown">{name}</p>
+          <p className="text-[13px] break-all text-muted">{user.email}</p>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <VerificationBadge label={user.verificationLabel} />
+        <StatusBadge status={user.accountStatus} />
+        <span className="text-[13px] text-muted">
+          Joined {formatJoinedDate(user.createdAt)}
+        </span>
+      </div>
+      <div className={cn("mt-auto flex flex-wrap gap-2", CARD_TAP)}>
+        <UserRowActions
+          user={user}
+          name={name}
+          isSelf={user.id === currentAdminId}
+        />
+      </div>
+    </li>
+  );
+}
+
 function PendingUserRow({
   user,
   now,
@@ -144,7 +228,7 @@ function PendingUserRow({
         </div>
       </div>
       <div className="flex items-center gap-3 lg:w-[180px]">
-        <span className="grid h-9 w-9 place-items-center rounded-10 bg-white text-olive-hover">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-10 bg-white text-olive-hover">
           <FileText size={16} aria-hidden="true" />
         </span>
         <div>
@@ -152,7 +236,12 @@ function PendingUserRow({
           <p className="text-[13px] text-muted">Identity document</p>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-1.5 lg:justify-end">
+      <div
+        className={cn(
+          "flex flex-wrap items-center gap-1.5 lg:justify-end",
+          "max-lg:[&_button]:min-h-10 max-lg:[&_button]:px-3.5",
+        )}
+      >
         <ReviewDocumentButton
           name={name}
           email={user.email}
@@ -220,7 +309,7 @@ export function UsersBoard({
       ) : null}
 
       <div className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-2.5">
-        <div className="min-w-[200px] max-w-[280px] flex-[1_1_240px]">
+        <div className="w-full sm:w-auto sm:max-w-[280px] sm:min-w-[200px] sm:flex-[1_1_240px]">
           <AdminSearchField
             pathname="/admin/users"
             label="Search by name or email"
@@ -275,111 +364,101 @@ export function UsersBoard({
             />
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[960px] text-left">
-              <thead>
-                <tr className="border-b border-line bg-ivory text-[11px] font-semibold tracking-[0.08em] text-muted uppercase">
-                  <th className="min-w-[220px] px-4 py-3 font-semibold">
-                    User
-                  </th>
-                  <th className="min-w-[220px] px-4 py-3 font-semibold">
-                    Email
-                  </th>
-                  <th className="min-w-[140px] px-4 py-3 font-semibold">
-                    Verification
-                  </th>
-                  <th className="min-w-[110px] px-4 py-3 font-semibold">
-                    Status
-                  </th>
-                  <th className="min-w-[110px] px-4 py-3 font-semibold">
-                    Joined
-                  </th>
-                  <th className="min-w-[180px] px-4 py-3 font-semibold">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {list.users.map((user) => {
-                  const isSelf = user.id === currentAdminId;
-                  const hidden = user.accountStatus === AccountStatus.HIDDEN;
-                  const name = memberDisplayName(user);
-                  return (
-                    <tr
-                      key={user.id}
-                      className="border-b border-line last:border-0 hover:bg-row-hover"
-                    >
-                      <td className="px-4 py-3.5">
-                        <div className="flex items-center gap-3">
-                          <Avatar
-                            name={name}
-                            size="md"
-                            verified={user.isVerified}
-                          />
-                          <span className="truncate text-sm font-semibold text-brown">
-                            {name}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="truncate px-4 py-3.5 text-sm text-brown">
-                        {user.email}
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <VerificationBadge label={user.verificationLabel} />
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <StatusBadge status={user.accountStatus} />
-                      </td>
-                      <td className="px-4 py-3.5 text-sm whitespace-nowrap text-brown">
-                        {formatJoinedDate(user.createdAt)}
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {hidden ? (
-                            <form action={restoreUser}>
-                              <input
-                                type="hidden"
-                                name="userId"
-                                value={user.id}
-                              />
-                              <ActionButton
-                                className="border-line bg-white text-brown-2"
-                                aria-label={`Unhide ${name}`}
-                              >
-                                <Eye size={14} aria-hidden="true" />
-                                Unhide
-                              </ActionButton>
-                            </form>
-                          ) : (
-                            <form action={hideUser}>
-                              <input
-                                type="hidden"
-                                name="userId"
-                                value={user.id}
-                              />
-                              <ActionButton
-                                disabled={isSelf}
-                                className="border-line bg-white text-brown-2"
-                                aria-label={`Hide ${name}`}
-                              >
-                                <EyeOff size={14} aria-hidden="true" />
-                                Hide
-                              </ActionButton>
-                            </form>
-                          )}
-                          <DeleteUserButton
-                            userId={user.id}
-                            userName={name}
-                            disabled={isSelf || user.role === "ADMIN"}
-                          />
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <>
+            <ul className="grid gap-3 bg-ivory/40 p-3 md:grid-cols-2 lg:hidden">
+              {list.users.map((user) => (
+                <UserCard
+                  key={user.id}
+                  user={user}
+                  currentAdminId={currentAdminId}
+                />
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto lg:block">
+              {/* Below xl the content area is ~700px, so email and status fold into neighbouring columns */}
+              <table className="w-full text-left">
+                <thead>
+                  <tr className="border-b border-line bg-ivory text-[11px] font-semibold tracking-[0.08em] text-muted uppercase">
+                    <th className="min-w-[200px] px-4 py-3 font-semibold">
+                      User
+                    </th>
+                    <th className="hidden min-w-[200px] px-4 py-3 font-semibold xl:table-cell">
+                      Email
+                    </th>
+                    <th className="min-w-[140px] px-4 py-3 font-semibold">
+                      Verification
+                      <span className="xl:hidden"> / Status</span>
+                    </th>
+                    <th className="hidden min-w-[110px] px-4 py-3 font-semibold xl:table-cell">
+                      Status
+                    </th>
+                    <th className="min-w-[110px] px-4 py-3 font-semibold">
+                      Joined
+                    </th>
+                    <th className="min-w-[180px] px-4 py-3 font-semibold">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {list.users.map((user) => {
+                    const isSelf = user.id === currentAdminId;
+                    const name = memberDisplayName(user);
+                    return (
+                      <tr
+                        key={user.id}
+                        className="border-b border-line last:border-0 hover:bg-row-hover"
+                      >
+                        <td className="px-4 py-3.5">
+                          <div className="flex min-w-0 items-center gap-3">
+                            <Avatar
+                              name={name}
+                              size="md"
+                              verified={user.isVerified}
+                            />
+                            <div className="min-w-0">
+                              <p className="text-sm font-semibold text-brown">
+                                {name}
+                              </p>
+                              <p className="text-[13px] break-all text-muted xl:hidden">
+                                {user.email}
+                              </p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="hidden px-4 py-3.5 text-sm break-all text-brown xl:table-cell">
+                          {user.email}
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <div className="flex flex-col items-start gap-1.5">
+                            <VerificationBadge label={user.verificationLabel} />
+                            <span className="xl:hidden">
+                              <StatusBadge status={user.accountStatus} />
+                            </span>
+                          </div>
+                        </td>
+                        <td className="hidden px-4 py-3.5 xl:table-cell">
+                          <StatusBadge status={user.accountStatus} />
+                        </td>
+                        <td className="px-4 py-3.5 text-sm whitespace-nowrap text-brown">
+                          {formatJoinedDate(user.createdAt)}
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <UserRowActions
+                              user={user}
+                              name={name}
+                              isSelf={isSelf}
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
 
         <div className="flex flex-col gap-3 border-t border-line bg-ivory/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
@@ -397,7 +476,10 @@ export function UsersBoard({
                 25: usersListHref({ q, filter, perPage: 25 }),
               }}
             />
-            <nav aria-label="Pages" className="flex flex-wrap items-center gap-1">
+            <nav
+              aria-label="Pages"
+              className="flex flex-wrap items-center gap-1 max-sm:[&>*]:h-10 max-sm:[&>*]:min-w-10"
+            >
               {list.page <= 1 ? (
                 <span className="grid h-8 w-8 place-items-center rounded-10 border border-line text-muted opacity-45">
                   <ChevronLeft size={16} aria-hidden="true" />
