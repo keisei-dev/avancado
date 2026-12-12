@@ -178,7 +178,7 @@ export async function markPetFound(postId: string) {
       });
     });
     revalidatePath("/community", "layout");
-    revalidatePath("/messages");
+    revalidatePath("/messages", "layout");
     return { error: "" };
   } catch {
     return { error: "This alert could not be marked as found." };

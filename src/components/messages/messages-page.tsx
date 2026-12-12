@@ -303,7 +303,9 @@ export function MessagesPage({
               )}
               {thread.archived ? (
                 <p className="border-t border-line p-4 text-sm text-muted">
-                  This conversation is archived. Unarchive it to keep chatting.
+                  {thread.context.status === "FOUND"
+                    ? "This conversation is closed because the pet was found."
+                    : "This conversation is archived. Unarchive it to keep chatting."}
                 </p>
               ) : (
                 <form
