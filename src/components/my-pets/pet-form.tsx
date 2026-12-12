@@ -42,7 +42,10 @@ export function PetForm({
   );
   const [isNeutered, setIsNeutered] = useState(pet?.isNeutered ?? false);
   const [isVaccinated, setIsVaccinated] = useState(pet?.isVaccinated ?? false);
+
   const [photo, setPhoto] = useState<File | null>(null);
+  const [cropping, setCropping] = useState(false);
+  const [photoError, setPhotoError] = useState("");
 
   const [state, formAction, pending] = useActionState(
     async (previous: PetActionResult, form: FormData) => {
@@ -53,7 +56,7 @@ export function PetForm({
         } catch {
           return {
             error:
-              "Photo upload failed. Please choose a JPG or PNG photo and try again.",
+              "Photo upload failed. Please choose a JPG, PNG or WebP photo and try again.",
           };
         }
         form.set("imagePath", photoPath);
@@ -85,7 +88,7 @@ export function PetForm({
 
       <fieldset disabled={pending} className="grid gap-4 tablet:grid-cols-2">
         <div className="grid gap-2 tablet:col-span-2">
-          {pet?.imageUrl && !photo && (
+          {pet?.imageUrl && !photo && !cropping && (
             <div className="flex items-center gap-3 text-sm text-muted">
               <PetPhoto name={pet.name} imageUrl={pet.imageUrl} />
               Current photo. Pick a new one below to replace it.
@@ -94,9 +97,20 @@ export function PetForm({
           <PhotoUpload
             value={photo}
             onChange={setPhoto}
+            aspect={1}
+            outputSize={{ width: 800, height: 800 }}
+            accept={PHOTO_TYPES.join(",")}
+            validate={checkPickedPhoto}
+            onError={setPhotoError}
+            onCroppingChange={setCropping}
             label={pet?.imageUrl ? "Replace photo" : "Add a photo"}
-            hint="JPG or PNG. Optional."
+            hint="JPG, PNG or WebP. Optional. You can crop it next."
           />
+          {photoError && (
+            <p role="alert" className="text-sm text-coral">
+              {photoError}
+            </p>
+          )}
         </div>
 
         {/* Species is fixed after creation (walk logs are for dogs only). */}
@@ -226,13 +240,24 @@ export function PetForm({
               Cancel
             </Button>
           )}
-          <Button type="submit" loading={pending}>
+          <Button type="submit" loading={pending} disabled={cropping}>
             {pet ? "Save changes" : "Add pet"}
           </Button>
         </div>
       </div>
     </form>
   );
+}
+
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_PICKED_BYTES = 20 * 1024 * 1024;
+
+// Runs in the browser when a file is picked, before the cropper opens.
+function checkPickedPhoto(file: File): string | null {
+  if (!PHOTO_TYPES.includes(file.type))
+    return "Please choose a JPG, PNG or WebP photo.";
+  if (file.size > MAX_PICKED_BYTES) return "Please choose a photo under 20 MB.";
+  return null;
 }
 
 // Label + ChoicePills. Field needs an input id, and ChoicePills has none.
