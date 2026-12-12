@@ -303,11 +303,16 @@ export function documentTypeLabel(type: DocumentType): string {
   }
 }
 
+const TIME_ZONE = "America/Vancouver";
+const dayKey = (d: Date) =>
+  d.toLocaleDateString("en-CA", { timeZone: TIME_ZONE });
+
 export function formatJoinedDate(date: Date): string {
   return date.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
+    timeZone: TIME_ZONE,
   });
 }
 
@@ -322,13 +327,14 @@ export function memberDisplayName(user: {
 }
 
 export function formatSubmittedLabel(submittedAt: Date, now: Date): string {
-  const sameDay =
-    submittedAt.getFullYear() === now.getFullYear() &&
-    submittedAt.getMonth() === now.getMonth() &&
-    submittedAt.getDate() === now.getDate();
-
-  if (sameDay) {
-    return "Submitted today";
+  if (dayKey(submittedAt) === dayKey(now)) {
+    const min = Math.max(
+      0,
+      Math.floor((now.getTime() - submittedAt.getTime()) / 60000),
+    );
+    if (min < 1) return "Submitted just now";
+    if (min < 60) return `Submitted ${min} min ago`;
+    return `Submitted ${Math.floor(min / 60)} h ago`;
   }
 
   return `Submitted ${formatJoinedDate(submittedAt)}`;
