@@ -19,7 +19,7 @@ export function PostingChart({ buckets, periodLabel }: PostingChartProps) {
         </p>
       </div>
       {hasData ? (
-        <div className="relative flex h-[220px] items-end gap-3.5 px-1 pb-[26px]">
+        <div className="relative flex h-[220px] items-end gap-1 sm:gap-3.5 px-1 pb-[26px]">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 bottom-[26px] bg-[repeating-linear-gradient(180deg,transparent_0,transparent_43px,var(--color-line)_43px,var(--color-line)_44px)]"
