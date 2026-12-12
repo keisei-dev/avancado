@@ -32,14 +32,14 @@ async function DashboardContent({ searchParams }: PageProps<"/admin">) {
   ).length;
 
   return (
-    <div>
+    <div className="min-w-0">
       <AdminGreeting
         displayName={admin.displayName}
         range={range}
         from={from}
         to={to}
       />
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-6 grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {stats.metrics.map((metric) => (
           <StatCard
             key={metric.key}
@@ -50,7 +50,7 @@ async function DashboardContent({ searchParams }: PageProps<"/admin">) {
           />
         ))}
       </div>
-      <div className="mt-5 grid gap-4 xl:grid-cols-[1.4fr_1fr]">
+      <div className="mt-5 grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <PostingChart buckets={postingTimes} periodLabel={periodLabel} />
         <ReviewQueue items={reviewQueue} openCount={openCount} />
       </div>

@@ -137,8 +137,9 @@ function PendingUserRow({
         <Avatar name={name} size="md" verified={user.isVerified} />
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-brown">{name}</p>
-          <p className="truncate text-[13px] text-muted">
-            {user.email} · {formatSubmittedLabel(pending.submittedAt, now)}
+          <p className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted">
+            <span className="break-all">{user.email}</span>
+            <span>· {formatSubmittedLabel(pending.submittedAt, now)}</span>
           </p>
         </div>
       </div>
@@ -191,7 +192,7 @@ export function UsersBoard({
       {pendingCount > 0 ? (
         <section className="mt-6 rounded-20 border border-line bg-white p-[22px] shadow-admin">
           <div className="mb-4 flex items-start justify-between gap-3">
-            <div>
+            <div className="min-w-0">
               <h2 className="font-display text-[17px] font-bold text-brown">
                 Waiting for verification
               </h2>
@@ -201,7 +202,7 @@ export function UsersBoard({
                   : `${pendingCount} identity requests need admin review`}
               </p>
             </div>
-            <span className="inline-flex rounded-full bg-amber-soft px-2.5 py-1 text-xs font-semibold text-amber-ink">
+            <span className="inline-flex shrink-0 whitespace-nowrap rounded-full bg-amber-soft px-2.5 py-1 text-xs font-semibold text-amber-ink">
               {pendingCount} pending
             </span>
           </div>

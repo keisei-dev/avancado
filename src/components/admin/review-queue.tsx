@@ -31,9 +31,9 @@ type ReviewQueueProps = {
 
 export function ReviewQueue({ items, openCount }: ReviewQueueProps) {
   return (
-    <section className="rounded-20 border border-line bg-white p-[22px] shadow-admin">
+    <section className="min-w-0 rounded-20 border border-line bg-white p-[22px] shadow-admin">
       <div className="mb-[18px] flex items-start justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <h2 className="font-display text-[17px] font-bold text-brown">
             Needs review
           </h2>
@@ -41,7 +41,7 @@ export function ReviewQueue({ items, openCount }: ReviewQueueProps) {
             Priority moderation queue
           </p>
         </div>
-        <span className="inline-flex rounded-full bg-amber-soft px-2.5 py-1 text-xs font-semibold text-amber-ink">
+        <span className="inline-flex shrink-0 whitespace-nowrap rounded-full bg-amber-soft px-2.5 py-1 text-xs font-semibold text-amber-ink">
           {openCount} open
         </span>
       </div>
@@ -57,7 +57,7 @@ export function ReviewQueue({ items, openCount }: ReviewQueueProps) {
             return (
               <div
                 key={item.id}
-                className="flex items-center gap-3 rounded-12 bg-ivory p-3"
+                className="flex min-w-0 items-center gap-3 rounded-12 bg-ivory p-3"
               >
                 <span className="grid h-9 w-9 shrink-0 place-items-center text-coral">
                   <Icon aria-hidden="true" size={17} />
@@ -72,7 +72,7 @@ export function ReviewQueue({ items, openCount }: ReviewQueueProps) {
                 </div>
                 <Link
                   href={item.href}
-                  className="rounded-12 border border-[#dcd3c0] bg-white px-3 py-1.5 text-[13px] font-semibold text-brown hover:bg-cream"
+                  className="shrink-0 rounded-12 border border-[#dcd3c0] bg-white px-3 py-1.5 text-[13px] font-semibold whitespace-nowrap text-brown hover:bg-cream"
                 >
                   Review
                 </Link>
