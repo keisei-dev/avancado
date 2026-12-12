@@ -71,36 +71,38 @@ export function AdminGreeting({
   const now = isClient ? new Date() : null;
 
   return (
-    <div>
+    <div className="min-w-0">
       <p className="text-xs font-semibold uppercase tracking-[0.06em] text-olive-hover">
         {now ? formatDashboardDate(now) : "\u00a0"}
       </p>
-      <div className="mt-1 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-[30px] font-bold tracking-tight text-brown">
+      <div className="mt-1 flex min-w-0 flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="font-display text-[30px] font-bold tracking-tight break-words text-brown">
             {now
               ? `${greetingForHour(now.getHours())}, ${displayName}`
               : `Welcome, ${displayName}`}
           </h1>
-          <p className="mt-1 text-sm text-muted">
+          <p className="mt-1 text-sm break-words text-muted">
             {rangeCopy(range, from, to, now)}
           </p>
         </div>
-        <AdminRangePills
-          range={range}
-          from={from}
-          to={to}
-          size="md"
-          options={[
-            { id: "week", label: "Week" },
-            { id: "month", label: "Month" },
-          ]}
-          hrefs={{
-            week: dashboardHref({ range: "week" }),
-            month: dashboardHref({ range: "month" }),
-          }}
-          clearHref={dashboardHref({ range: "week" })}
-        />
+        <div className="max-w-full min-w-0">
+          <AdminRangePills
+            range={range}
+            from={from}
+            to={to}
+            size="md"
+            options={[
+              { id: "week", label: "Week" },
+              { id: "month", label: "Month" },
+            ]}
+            hrefs={{
+              week: dashboardHref({ range: "week" }),
+              month: dashboardHref({ range: "month" }),
+            }}
+            clearHref={dashboardHref({ range: "week" })}
+          />
+        </div>
       </div>
     </div>
   );

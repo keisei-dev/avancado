@@ -158,7 +158,7 @@ export function SpotsBoard({
 
   return (
     <div className="-mx-4 -my-5 md:-mx-8 md:-my-8 md:grid md:h-[calc(100dvh-64px)] md:grid-cols-2">
-      <section className="flex min-h-0 flex-col md:overflow-y-auto">
+      <section className="flex min-h-0 min-w-0 flex-col md:overflow-y-auto">
         <div className="border-b border-line px-5 pt-7 pb-5 md:px-7 md:pt-8">
           <h1 className="font-display text-[26px] font-bold tracking-[-0.02em] text-brown">
             Pet-Friendly Spots Management
@@ -308,14 +308,14 @@ export function SpotsBoard({
           </div>
         </div>
 
-        <div className="grid gap-3 px-5 py-4 md:px-7">
+        <div className="grid min-w-0 gap-3 px-5 py-4 md:px-7">
           {filtered.map((spot) => {
             const active = selected?.id === spot.id;
             return (
               <article
                 key={spot.id}
                 onClick={() => setSelectedId(spot.id)}
-                className={`flex cursor-pointer gap-4 rounded-16 border bg-white p-3 transition-shadow ${
+                className={`flex min-w-0 cursor-pointer gap-4 rounded-16 border bg-white p-3 transition-shadow ${
                   active
                     ? "border-olive ring-2 ring-sage"
                     : "border-line hover:shadow-card"
@@ -354,7 +354,7 @@ export function SpotsBoard({
                     <h3 className="truncate font-display text-[15px] font-semibold text-brown">
                       {spot.name}
                     </h3>
-                    <p className="mt-0.5 flex items-center gap-1.5 truncate text-[13px] text-muted">
+                    <p className="mt-0.5 flex min-w-0 items-center gap-1.5 truncate text-[13px] text-muted">
                       <MapPin
                         size={15}
                         className="shrink-0"
@@ -364,7 +364,7 @@ export function SpotsBoard({
                     </p>
                   </div>
                   <div
-                    className="mt-2 flex flex-wrap gap-2"
+                    className="mt-2 flex min-w-0 flex-wrap gap-2"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <button
