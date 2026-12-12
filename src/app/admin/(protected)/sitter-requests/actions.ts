@@ -68,37 +68,43 @@ async function notifyRequestHidden(requestId: string) {
   }
 }
 
-export async function hideSitterRequest(formData: FormData) {
+export async function hideSitterRequest(
+  formData: FormData,
+): Promise<{ ok: boolean }> {
   const admin = await requireAdmin();
   const requestId = readId(formData, "requestId");
-  if (!requestId) return;
+  if (!requestId) return { ok: false };
 
   const result = await prisma.sitterRequest.updateMany({
     where: { id: requestId, status: { not: RequestStatus.HIDDEN } },
     data: { status: RequestStatus.HIDDEN },
   });
-  if (!result.count) return;
+  if (!result.count) return { ok: false };
 
   await resolveOpenRequestReports(requestId, admin.id);
   await logAdminAction(admin.id, "HIDE_REQUEST", requestId);
   await notifyRequestHidden(requestId);
   revalidateSitter(requestId);
+  return { ok: true };
 }
 
-export async function restoreSitterRequest(formData: FormData) {
+export async function restoreSitterRequest(
+  formData: FormData,
+): Promise<{ ok: boolean }> {
   const admin = await requireAdmin();
   const requestId = readId(formData, "requestId");
-  if (!requestId) return;
+  if (!requestId) return { ok: false };
 
   // Unhide always restores OPEN. MATCHED/DONE/CANCELLED are not stored separately from HIDDEN.
   const result = await prisma.sitterRequest.updateMany({
     where: { id: requestId, status: RequestStatus.HIDDEN },
     data: { status: RequestStatus.OPEN },
   });
-  if (!result.count) return;
+  if (!result.count) return { ok: false };
 
   await logAdminAction(admin.id, "RESTORE_REQUEST", requestId);
   revalidateSitter(requestId);
+  return { ok: true };
 }
 
 export type DeleteSitterRequestResult = {
@@ -170,10 +176,12 @@ export async function resolveSitterReport(formData: FormData) {
   revalidateSitter(report.requestId);
 }
 
-export async function dismissSitterReport(formData: FormData) {
+export async function dismissSitterReport(
+  formData: FormData,
+): Promise<{ ok: boolean }> {
   const admin = await requireAdmin();
   const reportId = readId(formData, "reportId");
-  if (!reportId) return;
+  if (!reportId) return { ok: false };
 
   const report = await prisma.report.findFirst({
     where: {
@@ -183,7 +191,7 @@ export async function dismissSitterReport(formData: FormData) {
     },
     select: { id: true, requestId: true },
   });
-  if (!report?.requestId) return;
+  if (!report?.requestId) return { ok: false };
 
   await prisma.report.update({
     where: { id: report.id },
@@ -195,4 +203,5 @@ export async function dismissSitterReport(formData: FormData) {
   });
   await logAdminAction(admin.id, "DISMISS_REQUEST_REPORT", report.requestId);
   revalidateSitter(report.requestId);
+  return { ok: true };
 }

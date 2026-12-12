@@ -1,6 +1,12 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useState,
+  type ReactNode,
+} from "react";
 import { Eye, Flag, Lock, Trash2 } from "lucide-react";
 import {
   deleteSitterRequest,
@@ -12,7 +18,61 @@ import {
 import { RelativePostedAt } from "@/components/admin/community-controls";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
+import { Toast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
+
+type SitterActionResult = { ok: boolean };
+
+const SitterRequestsToastContext = createContext<
+  ((text: string) => void) | null
+>(null);
+
+export function SitterRequestsToastProvider({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  // New id so the same toast can show again
+  const [notice, setNotice] = useState<{ id: number; text: string } | null>(
+    null,
+  );
+  const showNotice = useCallback((text: string) => {
+    setNotice((prev) => ({ id: (prev?.id ?? 0) + 1, text }));
+  }, []);
+
+  return (
+    <SitterRequestsToastContext.Provider value={showNotice}>
+      {children}
+      {notice ? <Toast key={notice.id} message={notice.text} /> : null}
+    </SitterRequestsToastContext.Provider>
+  );
+}
+
+export function SitterRequestActionForm({
+  action,
+  message,
+  onSubmit,
+  children,
+}: {
+  action: (formData: FormData) => Promise<SitterActionResult>;
+  message: string;
+  onSubmit?: () => void;
+  children: ReactNode;
+}) {
+  const showNotice = useContext(SitterRequestsToastContext);
+
+  return (
+    <form
+      action={async (formData) => {
+        const result = await action(formData);
+        if (result.ok) showNotice?.(message);
+      }}
+      onSubmit={onSubmit}
+    >
+      {children}
+    </form>
+  );
+}
 
 type ViewRequest = {
   id: string;
@@ -125,15 +185,16 @@ export function ViewSitterRequestButton({ request }: { request: ViewRequest }) {
         size="wide"
         footer={
           <>
-            <form
+            <SitterRequestActionForm
               action={hidden ? restoreSitterRequest : hideSitterRequest}
+              message={hidden ? "Request is visible again." : "Request hidden."}
               onSubmit={() => setOpen(false)}
             >
               <input type="hidden" name="requestId" value={request.id} />
               <Button type="submit" variant="secondary">
                 {hidden ? "Unhide request" : "Hide request"}
               </Button>
-            </form>
+            </SitterRequestActionForm>
             <Button
               variant="danger"
               onClick={() => {
@@ -196,7 +257,10 @@ export function ViewSitterRequestButton({ request }: { request: ViewRequest }) {
                             Resolve
                           </button>
                         </form>
-                        <form action={dismissSitterReport}>
+                        <SitterRequestActionForm
+                          action={dismissSitterReport}
+                          message="Report dismissed."
+                        >
                           <input
                             type="hidden"
                             name="reportId"
@@ -205,7 +269,7 @@ export function ViewSitterRequestButton({ request }: { request: ViewRequest }) {
                           <button type="submit" className={ACTION_BTN}>
                             Dismiss
                           </button>
-                        </form>
+                        </SitterRequestActionForm>
                       </span>
                     </li>
                   ))}
