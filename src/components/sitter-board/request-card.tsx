@@ -26,10 +26,13 @@ import {
 } from "@/components/sitter-board/owner-actions";
 import { SitterMini } from "@/components/sitter-board/sitter-mini";
 import {
+  dayKey,
   firstName,
   hoursLabel,
   statsLine,
+  TIME_ZONE,
   timeAgo,
+  timeFormat,
 } from "@/lib/sitter-board/format";
 import { petNames, requestPets, vaccineLabel } from "@/lib/sitter-board/pets";
 import type { getSitterBoard } from "@/app/sitter-board/actions";
@@ -115,12 +118,6 @@ function StatusNote({
   );
 }
 
-const timeFormat: Intl.DateTimeFormatOptions = {
-  hour: "numeric",
-  minute: "2-digit",
-  hour12: true,
-};
-
 export function RequestCard({
   req,
   variant,
@@ -136,11 +133,22 @@ export function RequestCard({
 }) {
   const start = new Date(req.startAt);
   const end = new Date(req.endAt);
-  const sameDay = start.toDateString() === end.toDateString();
+  const sameDay = dayKey(start) === dayKey(end);
 
-  const badgeMonth = start.toLocaleDateString("en-US", { month: "short" });
+  const badgeDay = start.toLocaleDateString("en-US", {
+    day: "numeric",
+    timeZone: TIME_ZONE,
+  });
+  const badgeMonth = start.toLocaleDateString("en-US", {
+    month: "short",
+    timeZone: TIME_ZONE,
+  });
   const longDate = (d: Date) =>
-    d.toLocaleDateString("en-US", { month: "long", day: "numeric" });
+    d.toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      timeZone: TIME_ZONE,
+    });
   const dateLabel = sameDay
     ? longDate(start)
     : `${longDate(start)} – ${longDate(end)}`;
@@ -205,7 +213,7 @@ export function RequestCard({
           )}
           <span className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm text-brown text-xs font-semibold px-3 py-1.5 rounded-full shadow-card">
             <span className="font-medium text-brown-2">{badgeMonth}</span>{" "}
-            <strong className="text-[15px] font-bold">{start.getDate()}</strong>
+            <strong className="text-[15px] font-bold">{badgeDay}</strong>
           </span>
         </div>
 

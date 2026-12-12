@@ -23,10 +23,14 @@ import { PetAvatars, PetSpecies } from "@/components/sitter-board/pet-badges";
 import { PetSwitcher } from "@/components/sitter-board/pet-switcher";
 import { SitterMini } from "@/components/sitter-board/sitter-mini";
 import {
+  dayKey,
   firstName,
+  hasStarted,
   hoursLabel,
   statsLine,
+  TIME_ZONE,
   timeAgo,
+  timeFormat,
 } from "@/lib/sitter-board/format";
 import { getSitterStats } from "@/lib/sitter-board/stats";
 import { petNames, requestPets } from "@/lib/sitter-board/pets";
@@ -41,12 +45,6 @@ export const instant = false;
 interface PageProps {
   params: Promise<{ requestId: string }>;
 }
-
-const timeFormat: Intl.DateTimeFormatOptions = {
-  hour: "numeric",
-  minute: "2-digit",
-  hour12: true,
-};
 
 // DOG -> Dog
 function titleCase(value: string) {
@@ -99,11 +97,19 @@ export default async function SitterDetailPage({ params }: PageProps) {
 
   const start = new Date(req.startAt);
   const end = new Date(req.endAt);
-  const sameDay = start.toDateString() === end.toDateString();
+  const sameDay = dayKey(start) === dayKey(end);
   const shortDate = (d: Date) =>
-    d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    d.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      timeZone: TIME_ZONE,
+    });
   const longDate = (d: Date) =>
-    d.toLocaleDateString("en-US", { month: "long", day: "numeric" });
+    d.toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      timeZone: TIME_ZONE,
+    });
   const dateParts = sameDay
     ? [longDate(start)]
     : [`${longDate(start)} –`, longDate(end)];
@@ -130,7 +136,8 @@ export default async function SitterDetailPage({ params }: PageProps) {
     isVerified: a.applicant.isVerified,
     message: a.message,
     appliedLabel: `Applied ${shortDate(a.createdAt)}`,
-    cancelled: a.status === "REJECTED",
+    // On an OPEN request, REJECTED means this sitter's match was cancelled
+    cancelled: req.status === "OPEN" && a.status === "REJECTED",
     stats: stats[a.applicantId],
   }));
 
@@ -140,14 +147,19 @@ export default async function SitterDetailPage({ params }: PageProps) {
     ? `${longDate(start)} from ${startTime} – ${endTime}`
     : `from ${longDate(start)}, ${startTime} to ${longDate(end)}, ${endTime}`;
 
+  const started = hasStarted(start);
+  const acceptingApplications = req.status === "OPEN" && !started;
+
   const closedText =
     myApplication?.status === "REJECTED"
       ? "Your application was not selected"
-      : req.status === "DONE"
-        ? "This sitting is complete"
-        : req.status === "CANCELLED"
-          ? "This request was cancelled"
-          : "This request has been matched";
+      : req.status === "OPEN" && started
+        ? "This request has already started"
+        : req.status === "DONE"
+          ? "This sitting is complete"
+          : req.status === "CANCELLED"
+            ? "This request was cancelled"
+            : "This request has been matched";
 
   const facts = [
     // Short month so it fits the small box on phones
@@ -393,7 +405,7 @@ export default async function SitterDetailPage({ params }: PageProps) {
               </p>
             ) : isMine ? (
               <AsideStatus>{closedText}</AsideStatus>
-            ) : !member ? (
+            ) : !member && acceptingApplications ? (
               <>
                 <Link
                   href="/login"
@@ -414,7 +426,8 @@ export default async function SitterDetailPage({ params }: PageProps) {
                   Log in to offer your help.
                 </p>
               </>
-            ) : req.status === "OPEN" &&
+            ) : member &&
+              acceptingApplications &&
               (!myApplication || myApplication.status === "PENDING") ? (
               <ApplicationAction
                 applied={!!myApplication}

@@ -118,11 +118,21 @@ export function SitterBoardView({
   const tab = tabFromPath(usePathname(), initialTab);
   const [modalOpen, setModalOpen] = useState(false);
   const [board, setBoard] = useState<BoardData | null>(initial?.board ?? null);
-  const [pets] = useState<PetOption[]>(initial?.pets ?? []);
+  // Read from props: this view stays mounted between visits
+  const pets: PetOption[] = initial?.pets ?? [];
   const [error, setError] = useState<string | null>(initial?.error ?? null);
+  // Use new server data when coming back to this page
+  const [seenInitial, setSeenInitial] = useState(initial);
+  if (initial !== seenInitial) {
+    setSeenInitial(initial);
+    setBoard(initial?.board ?? null);
+    setError(initial?.error ?? null);
+  }
   const [query, setQuery] = useState("");
   // e.g. /sitter-board/my-requests?status=MATCHED
-  const startStatus = STATUS_FILTERS.mine.options.some((o) => o.key === initial?.status)
+  const startStatus = STATUS_FILTERS.mine.options.some(
+    (o) => o.key === initial?.status,
+  )
     ? initial!.status!
     : "OPEN";
   const [statusFilters, setStatusFilters] = useState<Record<FilterTab, string>>(
@@ -143,7 +153,9 @@ export function SitterBoardView({
   const loadBoard = async () => applyBoardResult(await getSitterBoard());
   // New id each time so the same message can show again
   const [notice, setNotice] = useState<{ id: number; text: string } | null>(
-    initial?.deleted ? { id: 1, text: "Your sitter request was deleted." } : null,
+    initial?.deleted
+      ? { id: 1, text: "Your sitter request was deleted." }
+      : null,
   );
   const showNotice = (text: string) => setNotice({ id: Date.now(), text });
 
