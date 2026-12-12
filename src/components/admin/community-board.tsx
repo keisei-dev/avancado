@@ -225,8 +225,8 @@ export function CommunityBoard({
             />
           </div>
         ) : (
-          <div>
-            <table className="w-full table-fixed text-left">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[960px] table-fixed text-left">
               <colgroup>
                 <col className="w-[11%]" />
                 <col className="w-[18%]" />
@@ -319,7 +319,7 @@ export function CommunityBoard({
                         <RelativePostedAt at={post.createdAt} />
                       </td>
                       <td className="px-4 py-3.5 align-middle">
-                        <div className="flex w-[176px] flex-wrap gap-1.5">
+                        <div className="flex min-w-[176px] flex-wrap gap-1.5">
                           <ViewCommunityPostButton post={post} />
                           {hidden ? (
                             <form action={restoreCommunityPost}>
