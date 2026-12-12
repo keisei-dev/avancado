@@ -47,12 +47,17 @@ export async function sendMessage(conversationId: string, content: string) {
     recipientIds = await prisma.$transaction(async (tx) => {
       const conversation = await tx.conversation.findFirst({
         where: { id: conversationId, ...accessibleConversation(member.id) },
-        include: { participants: true },
+        include: { participants: true, post: { select: { status: true } } },
       });
       const participant = conversation?.participants.find(
         (p) => p.userId === member.id,
       );
-      if (!conversation || !participant || participant.archivedAt)
+      if (
+        !conversation ||
+        !participant ||
+        participant.archivedAt ||
+        conversation.post?.status === "FOUND"
+      )
         throw new Error("Unavailable");
       const message = await tx.message.create({
         data: { conversationId, senderId: member.id, content: content.trim() },
@@ -95,8 +100,18 @@ export async function setConversationArchived(
       select: { id: true },
     });
     if (!conversation) return { error: "Conversation unavailable." };
-    await prisma.conversationParticipant.update({
-      where: { conversationId_userId: { conversationId, userId: member.id } },
+    await prisma.conversationParticipant.updateMany({
+      where: {
+        conversationId,
+        userId: member.id,
+        ...(archived
+          ? {}
+          : {
+              conversation: {
+                OR: [{ type: "SITTING" }, { post: { status: "ACTIVE" } }],
+              },
+            }),
+      },
       data: { archivedAt: archived ? new Date() : null },
     });
   } catch {

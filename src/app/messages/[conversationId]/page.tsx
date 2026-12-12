@@ -67,7 +67,7 @@ export default async function Page({
       conversations={await getConversations(member.id)}
       thread={{
         id: conversationId,
-        archived: Boolean(me.archivedAt),
+        archived: Boolean(me.archivedAt) || post?.status === "FOUND",
         other,
         context,
         messages: conversation.messages.map((m) => ({

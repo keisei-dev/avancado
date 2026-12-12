@@ -31,6 +31,7 @@ export async function getConversations(userId: string) {
   const rows = await prisma.conversation.findMany({
     where: accessibleConversation(userId),
     include: {
+      post: { select: { status: true } },
       participants: {
         include: {
           user: {
@@ -49,7 +50,7 @@ export async function getConversations(userId: string) {
       return {
         id: row.id,
         type: row.type,
-        archived: Boolean(me.archivedAt),
+        archived: Boolean(me.archivedAt) || row.post?.status === "FOUND",
         other: other ?? me.user,
         preview: latest
           ? `${latest.senderId === userId ? "You: " : ""}${latest.content}`
