@@ -1,20 +1,20 @@
 "use client";
 
-import {
-  useLayoutEffect,
-  useState,
-  useTransition,
-  type ReactNode,
-} from "react";
+import { useLayoutEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Flag } from "lucide-react";
 import { reportSitterRequest } from "@/app/sitter-board/report-actions";
-import { ReportModal } from "@/components/report/report-modal";
-import { Toast, useToast } from "@/components/ui/toast";
-import type { SitterReportReason } from "@/lib/report/sitter-reasons";
+import { ReportDialog } from "@/components/report/report-dialog";
+import { SITTER_REPORT_REASONS } from "@/lib/report/sitter-reasons";
 
 const TRIGGER_CLASS =
   "inline-flex min-h-8 items-center gap-1.5 rounded-10 px-1.5 text-[12px] font-semibold text-coral transition-colors hover:text-coral-hover focus-visible:shadow-focus focus-visible:outline-none";
+
+// ReportDialog submits the label, so it must stay the reason key the server checks
+const REASONS = SITTER_REPORT_REASONS.map((reason) => ({
+  label: reason.key,
+  description: reason.description,
+}));
 
 function ReportTriggerLabel() {
   return (
@@ -43,21 +43,8 @@ export function ReportRequestButton({
   isOwn: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState<SitterReportReason | null>(null);
-  const [details, setDetails] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
-  const { message, showToast } = useToast();
-
-  const reset = () => {
-    setOpen(false);
-    setReason(null);
-    setDetails("");
-    setError(null);
-  };
-
-  // Next keeps a visited page's state, so clear the form when we leave
-  useLayoutEffect(() => () => reset(), []);
+  // Next keeps a visited page's state, so close the dialog when we leave
+  useLayoutEffect(() => () => setOpen(false), []);
 
   if (isOwn) {
     return null;
@@ -73,27 +60,6 @@ export function ReportRequestButton({
     );
   }
 
-  const close = () => {
-    if (!pending) reset();
-  };
-
-  const submit = () => {
-    if (!reason) return;
-    startTransition(async () => {
-      const formData = new FormData();
-      formData.set("requestId", requestId);
-      formData.set("reason", reason);
-      formData.set("details", details);
-      const result = await reportSitterRequest(formData);
-      if (!result.ok) {
-        setError(result.error);
-        return;
-      }
-      reset();
-      showToast("Your report was received.");
-    });
-  };
-
   return (
     <div className="flex w-full min-w-0 flex-1 flex-col">
       <ReportFooter>
@@ -105,24 +71,22 @@ export function ReportRequestButton({
           <ReportTriggerLabel />
         </button>
       </ReportFooter>
-      <ReportModal
-        open={open}
-        onClose={close}
-        selectedReason={reason}
-        onReasonChange={(next) => {
-          setReason(next);
-          setError(null);
-        }}
-        details={details}
-        onDetailsChange={(next) => {
-          setDetails(next);
-          setError(null);
-        }}
-        pending={pending}
-        error={error}
-        onSubmit={submit}
-      />
-      {message ? <Toast key={message} message={message} /> : null}
+      {open && (
+        <ReportDialog
+          title="Report this request"
+          reasons={REASONS}
+          detailsPlaceholder="Tell us what is wrong with this request"
+          onClose={() => setOpen(false)}
+          onSubmit={async (reason, details) => {
+            const formData = new FormData();
+            formData.set("requestId", requestId);
+            formData.set("reason", reason);
+            formData.set("details", details);
+            const result = await reportSitterRequest(formData);
+            return { error: result.ok ? "" : result.error };
+          }}
+        />
+      )}
     </div>
   );
 }
