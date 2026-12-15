@@ -1,5 +1,4 @@
 // Notion flow: Admin: Log in and Dashboard
-// TODO: implement
 
 import type { Metadata } from "next";
 import { Suspense } from "react";
