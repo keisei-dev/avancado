@@ -16,7 +16,8 @@
     "postinstall": "prisma generate",
     "db:seed": "tsx prisma/seed/index.ts",
     "db:seed:demo": "tsx prisma/seed/demo/index.ts",
-    "db:seed:demo:clear": "tsx prisma/seed/demo/clear.ts"
+    "db:seed:demo:clear": "tsx prisma/seed/demo/clear.ts",
+    "db:demo:reset": "tsx prisma/seed/reset.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
