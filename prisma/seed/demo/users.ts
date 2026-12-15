@@ -2,12 +2,17 @@ import { prisma } from "../client";
 import { photos } from "./photos";
 import { seedUuid } from "./helpers";
 
-// Profile texts come from the UI reference data, so the screens match the prototype.
+// login: true = this person has a Supabase Auth account and can log in.
+// Their User.id must be the same as their Auth id, so the seed looks it up by email.
+// The other people are "neighbours" who only exist in the database.
+//
 // Every user has every field (null or [] when empty). TypeScript needs the same
 // keys on each item to let us read user.bio etc. in the loop below.
 const demoUsers = [
+  // ---------- Accounts that can log in ----------
   {
     key: "maya",
+    login: true,
     name: "Maya Thompson",
     avatar: photos.avatar1,
     verified: true,
@@ -21,6 +26,7 @@ const demoUsers = [
   },
   {
     key: "admin",
+    login: true,
     name: "Avancado Admin",
     avatar: null,
     verified: false,
@@ -31,8 +37,84 @@ const demoUsers = [
     careSpecies: [],
     certificate: null,
   },
+  // Team members. avatar: null shows their initials (better than a stranger's face).
+  {
+    key: "joy",
+    login: true,
+    name: "Joy Happy",
+    avatar: null,
+    verified: true,
+    since: 2025,
+    area: "Mount Pleasant",
+    bio: "Corgi and cat household. Mochi runs the house, Tofu runs Mochi.",
+    experience:
+      "I've looked after friends' dogs and cats for years. Happy to do drop-ins, short walks and feeding visits around Main Street.",
+    careSpecies: ["DOG", "CAT"],
+    certificate: null,
+  },
+  {
+    key: "eunjeong",
+    login: true,
+    name: "Eunjeong Yang",
+    avatar: null,
+    verified: true,
+    since: 2025,
+    area: "Yaletown",
+    bio: "Husky mom living by the False Creek seawall. Bori needs a LOT of exercise.",
+    experience:
+      "Long walks and runs for high-energy dogs. I'm used to strong pullers and I always send a photo update.",
+    careSpecies: ["DOG"],
+    certificate: {
+      name: "Canine First Aid",
+      issuedBy: "Canadian Red Cross",
+    },
+  },
+  {
+    key: "togo",
+    login: true,
+    name: "Togo Yokoyama",
+    avatar: null,
+    verified: true,
+    since: 2025,
+    area: "Commercial Drive",
+    bio: "Two cats, many cardboard boxes. Sora is the talker, Hachi is the napper.",
+    experience:
+      "Cat care is my thing: feeding, litter, medication and quiet company for shy cats.",
+    careSpecies: ["CAT"],
+    certificate: null,
+  },
+  {
+    key: "keisei",
+    login: true,
+    name: "Keisei Kondo",
+    avatar: null,
+    verified: true,
+    since: 2025,
+    area: "West End",
+    bio: "Dachshund owner in the West End. Usually found walking Hana along English Bay.",
+    experience:
+      "Walks and drop-in visits for small and medium dogs. I can also feed cats on the same visit.",
+    careSpecies: ["DOG", "CAT"],
+    certificate: null,
+  },
+  {
+    key: "makoto",
+    login: true,
+    name: "Makoto Arata",
+    avatar: null,
+    verified: true,
+    since: 2025,
+    area: "Kitsilano",
+    bio: "Corgi Kuma and terrier Nori keep me busy. Kits Beach every morning, rain or shine.",
+    experience:
+      "Morning beach walks and evening check-ins around Kitsilano. Comfortable with two dogs at once.",
+    careSpecies: ["DOG"],
+    certificate: null,
+  },
+  // ---------- Neighbours (no login) ----------
   {
     key: "daniel",
+    login: false,
     name: "Daniel Kim",
     avatar: photos.avatar2,
     verified: true,
@@ -46,6 +128,7 @@ const demoUsers = [
   },
   {
     key: "ava",
+    login: false,
     name: "Ava Brooks",
     avatar: photos.avatar3,
     verified: true,
@@ -59,6 +142,7 @@ const demoUsers = [
   },
   {
     key: "marcus",
+    login: false,
     name: "Marcus Chen",
     avatar: photos.avatar4,
     verified: true,
@@ -72,6 +156,7 @@ const demoUsers = [
   },
   {
     key: "liam",
+    login: false,
     name: "Liam Nguyen",
     avatar: photos.avatar6,
     verified: true,
@@ -84,6 +169,7 @@ const demoUsers = [
   },
   {
     key: "ethan",
+    login: false,
     name: "Ethan Wilson",
     avatar: photos.avatar2,
     verified: false,
@@ -96,6 +182,7 @@ const demoUsers = [
   },
   {
     key: "emily",
+    login: false,
     name: "Emily Carter",
     avatar: null,
     verified: true,
@@ -109,6 +196,7 @@ const demoUsers = [
   },
   {
     key: "noah",
+    login: false,
     name: "Noah Williams",
     avatar: photos.avatar4,
     verified: true,
@@ -121,6 +209,7 @@ const demoUsers = [
   },
   {
     key: "sophia",
+    login: false,
     name: "Sophia Lee",
     avatar: photos.avatar5,
     verified: true,
@@ -134,6 +223,7 @@ const demoUsers = [
   },
   {
     key: "grace",
+    login: false,
     name: "Grace Park",
     avatar: null,
     verified: true,
@@ -147,6 +237,7 @@ const demoUsers = [
   },
   {
     key: "lucas",
+    login: false,
     name: "Lucas Martin",
     avatar: null,
     verified: true,
@@ -161,31 +252,94 @@ const demoUsers = [
 
 export type DemoUserKey = (typeof demoUsers)[number]["key"];
 
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// Login emails of Maya and the admin (already in Supabase Auth).
+const FIXED_LOGIN_EMAILS: Partial<Record<DemoUserKey, string>> = {
+  maya: "maya@seed.avancado.test",
+  admin: "admin@seed.avancado.test",
+};
 
-function authId(name: "SEED_MAYA_AUTH_ID" | "SEED_ADMIN_AUTH_ID"): string {
-  const value = process.env[name];
-  if (!value || !UUID_PATTERN.test(value)) {
-    throw new Error(
-      `${name} is missing or is not a UUID. Copy the "User UID" from Supabase > Authentication > Users into .env.local.`,
-    );
+/**
+ * Team members' emails come from .env.local, so real email addresses are not
+ * committed to Git. Format (one line, comma separated):
+ * SEED_MEMBER_EMAILS="joy=joy@example.com,eunjeong=...,togo=...,keisei=...,makoto=..."
+ */
+function memberEmailsFromEnv(): Partial<Record<DemoUserKey, string>> {
+  const raw = process.env.SEED_MEMBER_EMAILS ?? "";
+  const result: Partial<Record<DemoUserKey, string>> = {};
+  for (const pair of raw.split(",")) {
+    const [key, email] = pair.split("=").map((part) => part?.trim());
+    if (key && email) result[key as DemoUserKey] = email.toLowerCase();
   }
-  return value;
+  return result;
 }
 
-/** Maya and Admin use their real Supabase Auth ids. The others get a made-up id. */
+/** The email each user gets in the User table. */
+function emailOf(
+  key: DemoUserKey,
+  memberEmails: Partial<Record<DemoUserKey, string>>,
+) {
+  return (
+    FIXED_LOGIN_EMAILS[key] ?? memberEmails[key] ?? `${key}@seed.avancado.test`
+  );
+}
+
+// Filled by loadAuthIds(): user key -> Supabase Auth id.
+const authIds = new Map<DemoUserKey, string>();
+let memberEmails: Partial<Record<DemoUserKey, string>> = {};
+
+/**
+ * Reads the Auth ids of every login account from Supabase's auth.users table.
+ * Prisma connects as the "postgres" role, which can read the auth schema.
+ * Must run before userId() is used for a login account.
+ */
+export async function loadAuthIds() {
+  memberEmails = memberEmailsFromEnv();
+  const loginUsers = demoUsers.filter((user) => user.login);
+  const wanted = loginUsers.map((user) => ({
+    key: user.key,
+    email: emailOf(user.key, memberEmails).toLowerCase(),
+  }));
+
+  const rows: { id: string; email: string }[] = await prisma.$queryRaw`
+    SELECT id::text AS id, lower(email) AS email
+    FROM auth.users
+    WHERE lower(email) = ANY(${wanted.map((w) => w.email)}::text[])
+  `;
+  const idByEmail = new Map(rows.map((row) => [row.email, row.id]));
+
+  const missing: string[] = [];
+  for (const { key, email } of wanted) {
+    const id = idByEmail.get(email);
+    if (id) authIds.set(key, id);
+    else missing.push(`${key} (${email})`);
+  }
+  if (missing.length > 0) {
+    throw new Error(
+      `No Supabase Auth account for: ${missing.join(", ")}.\n` +
+        "Create them in Supabase > Authentication > Users (Auto Confirm), " +
+        "and check SEED_MEMBER_EMAILS in .env.local.",
+    );
+  }
+}
+
+/** Login accounts use their real Auth id. Neighbours get a made-up, stable id. */
 export function userId(key: DemoUserKey): string {
-  if (key === "maya") return authId("SEED_MAYA_AUTH_ID");
-  if (key === "admin") return authId("SEED_ADMIN_AUTH_ID");
+  const user = demoUsers.find((u) => u.key === key);
+  if (user?.login) {
+    const id = authIds.get(key);
+    if (!id) throw new Error("Call loadAuthIds() before userId().");
+    return id;
+  }
   return seedUuid(`user:${key}`);
 }
 
 export async function seedUsers() {
+  await loadAuthIds();
+
   for (const user of demoUsers) {
     const id = userId(user.key);
     const data = {
-      email: `${user.key}@seed.avancado.test`,
+      email: emailOf(user.key, memberEmails),
       name: user.name,
       image: user.avatar,
       role: user.key === "admin" ? ("ADMIN" as const) : ("USER" as const),
@@ -227,6 +381,6 @@ export async function seedUsers() {
   });
 
   console.log(
-    `Seeded ${demoUsers.length} demo users and ${verifiedUsers.length} ID verifications.`,
+    `Seeded ${demoUsers.length} users (${authIds.size} can log in) and ${verifiedUsers.length} ID verifications.`,
   );
 }

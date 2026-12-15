@@ -3,6 +3,10 @@ import { dateOnly, dateTime, hhmm, seedUuid } from "./helpers";
 import { photos } from "./photos";
 import { userId } from "./users";
 
+// addedDaysAgo = when the owner added the pet (sets createdAt).
+// The home page shows a member's OLDEST pet in the hero, so each owner's
+// first pet here is the one that says hello. For guests it is the oldest
+// pet overall (Sunny).
 const pets = [
   {
     key: "sunny",
@@ -16,6 +20,7 @@ const pets = [
     isNeutered: true,
     isVaccinated: true,
     imageUrl: photos.dog1,
+    addedDaysAgo: 900,
     notes:
       "Playful, friendly, and happiest on long neighbourhood walks. Loves people, gentle dogs, and a good game of fetch. Allergic to chicken.",
   },
@@ -31,6 +36,7 @@ const pets = [
     isNeutered: true,
     isVaccinated: true,
     imageUrl: photos.cat3,
+    addedDaysAgo: 500,
     notes:
       "Gentle and cuddly once she feels comfortable. Indoor cat who enjoys quiet company and short play sessions.",
   },
@@ -45,7 +51,8 @@ const pets = [
     gender: "MALE",
     isNeutered: true,
     isVaccinated: false,
-    imageUrl: photos.dog1,
+    imageUrl: photos.dog2,
+    addedDaysAgo: 800,
     notes:
       "Senior and gentle. Takes a joint supplement with breakfast (in the blue jar). Slow walker who loves to sniff. Pulls toward squirrels.",
   },
@@ -61,6 +68,7 @@ const pets = [
     isNeutered: true,
     isVaccinated: false,
     imageUrl: photos.dog3,
+    addedDaysAgo: 400,
     notes:
       "Friendly with dogs and people. Responds well to treats. Still learning not to jump up to say hello.",
   },
@@ -76,6 +84,7 @@ const pets = [
     isNeutered: true,
     isVaccinated: false,
     imageUrl: photos.cat2,
+    addedDaysAgo: 600,
     notes:
       "Indoor only, so please keep the balcony door closed. Hides for the first 10 minutes, then wants cuddles. Wet food morning and evening.",
   },
@@ -91,6 +100,7 @@ const pets = [
     isNeutered: false,
     isVaccinated: false,
     imageUrl: photos.dog5,
+    addedDaysAgo: 450,
     notes:
       "High energy. Fetch is his favourite thing. Strong puller, so use the front-clip harness. Will eat anything off the ground.",
   },
@@ -106,8 +116,165 @@ const pets = [
     isNeutered: true,
     isVaccinated: false,
     imageUrl: photos.dog4,
+    addedDaysAgo: 550,
     notes:
       "Calm and cuddly. Gets anxious with loud noises. Prefers short evening walks.",
+  },
+  // ---------- Added for the presentation ----------
+  {
+    key: "ginger",
+    owner: "ethan",
+    species: "CAT",
+    name: "Ginger",
+    breed: "Domestic Shorthair",
+    birthDate: "2021-09-01",
+    weight: 4.2,
+    gender: "FEMALE",
+    isNeutered: true,
+    isVaccinated: true,
+    imageUrl: photos.cat1, // Same photo as her lost-pet post.
+    addedDaysAgo: 300,
+    notes: "Shy. Wears a teal collar. Hides under porches when scared.",
+  },
+  {
+    key: "miso",
+    owner: "ava",
+    species: "CAT",
+    name: "Miso",
+    breed: "Domestic Shorthair",
+    birthDate: "2022-11-20",
+    weight: 4.8,
+    gender: "MALE",
+    isNeutered: true,
+    isVaccinated: true,
+    imageUrl: photos.gingerWhiteCat,
+    addedDaysAgo: 350,
+    notes: "Talkative and friendly. Loves the window perch and feather toys.",
+  },
+  {
+    key: "mochi",
+    owner: "joy",
+    species: "DOG",
+    name: "Mochi",
+    breed: "Pembroke Welsh Corgi",
+    birthDate: "2022-05-05",
+    weight: 12,
+    gender: "FEMALE",
+    isNeutered: true,
+    isVaccinated: true,
+    imageUrl: photos.corgi,
+    addedDaysAgo: 200,
+    notes:
+      "Big personality in a small body. Loves zoomies at Trout Lake. Barks at skateboards.",
+  },
+  {
+    key: "tofu",
+    owner: "joy",
+    species: "CAT",
+    name: "Tofu",
+    breed: "Orange Tabby",
+    birthDate: "2023-02-14",
+    weight: 5.1,
+    gender: "MALE",
+    isNeutered: true,
+    isVaccinated: true,
+    imageUrl: photos.orangeCat,
+    addedDaysAgo: 150,
+    notes: "Indoor cat. Gets along with Mochi. Dinner at 6 PM sharp.",
+  },
+  {
+    key: "bori",
+    owner: "eunjeong",
+    species: "DOG",
+    name: "Bori",
+    breed: "Siberian Husky",
+    birthDate: "2023-01-10",
+    weight: 22,
+    gender: "MALE",
+    isNeutered: true,
+    isVaccinated: true,
+    imageUrl: photos.husky,
+    addedDaysAgo: 190,
+    notes:
+      "Needs at least one long walk a day. Strong puller, so please use the harness. Very friendly with people.",
+  },
+  {
+    key: "sora",
+    owner: "togo",
+    species: "CAT",
+    name: "Sora",
+    breed: "Siamese",
+    birthDate: "2021-07-07",
+    weight: 4.0,
+    gender: "FEMALE",
+    isNeutered: true,
+    isVaccinated: true,
+    imageUrl: photos.siameseCat,
+    addedDaysAgo: 210,
+    notes: "Very vocal. Will tell you when the bowl is empty. Indoor only.",
+  },
+  {
+    key: "hachi",
+    owner: "togo",
+    species: "CAT",
+    name: "Hachi",
+    breed: "Domestic Shorthair",
+    birthDate: "2019-10-03",
+    weight: 5.6,
+    gender: "MALE",
+    isNeutered: true,
+    isVaccinated: false,
+    imageUrl: photos.sleepyCat,
+    addedDaysAgo: 180,
+    notes: "Senior and sleepy. Takes a kidney-care diet (wet food only).",
+  },
+  {
+    key: "hana",
+    owner: "keisei",
+    species: "DOG",
+    name: "Hana",
+    breed: "Dachshund",
+    birthDate: "2022-08-22",
+    weight: 7,
+    gender: "FEMALE",
+    isNeutered: true,
+    isVaccinated: true,
+    imageUrl: photos.dachshund,
+    addedDaysAgo: 170,
+    notes:
+      "Please carry her down the stairs (back care). Loves English Bay and chasing seagulls.",
+  },
+  {
+    key: "kuma",
+    owner: "makoto",
+    species: "DOG",
+    name: "Kuma",
+    breed: "Pembroke Welsh Corgi",
+    birthDate: "2021-12-01",
+    weight: 13,
+    gender: "MALE",
+    isNeutered: true,
+    isVaccinated: true,
+    imageUrl: photos.corgiBeach,
+    addedDaysAgo: 220,
+    notes:
+      "Kits Beach regular. Friendly with dogs, a bit scared of bikes. Treats are in the red pouch.",
+  },
+  {
+    key: "nori",
+    owner: "makoto",
+    species: "DOG",
+    name: "Nori",
+    breed: "Boston Terrier",
+    birthDate: "2024-03-18",
+    weight: 8,
+    gender: "FEMALE",
+    isNeutered: false,
+    isVaccinated: true,
+    imageUrl: photos.bostonTerrier,
+    addedDaysAgo: 90,
+    notes:
+      "Young and curious. Still learning leash manners. Snores loudly after walks.",
   },
 ] as const;
 
@@ -116,6 +283,8 @@ export type PetKey = (typeof pets)[number]["key"];
 export function petId(key: PetKey): string {
   return seedUuid(`pet:${key}`);
 }
+
+const DAY = 24 * 60 * 60 * 1000;
 
 // [poop, pee] per day for the last 7 days, oldest first.
 const toiletPattern = [
@@ -167,8 +336,11 @@ export async function seedPets() {
       gender: pet.gender,
       isNeutered: pet.isNeutered,
       isVaccinated: pet.isVaccinated,
+      status: "ACTIVE" as const,
       notes: pet.notes,
       imageUrl: pet.imageUrl,
+      // In update too, so the home page order stays right after a re-run.
+      createdAt: new Date(Date.now() - pet.addedDaysAgo * DAY),
     };
     await prisma.pet.upsert({
       where: { id: petId(pet.key) },
@@ -296,7 +468,7 @@ export async function seedPets() {
         vaccineName: "DHPP booster",
         administeredOn: dateOnly(-300),
         nextDueOn: dateOnly(65),
-        notes: "Harbour Pet Clinic",
+        notes: "Vancouver Downtown Pet Hospital",
       },
       {
         id: seedUuid("vaccine:2"),
@@ -312,7 +484,7 @@ export async function seedPets() {
         vaccineName: "FVRCP booster",
         administeredOn: dateOnly(-280),
         nextDueOn: dateOnly(85),
-        notes: "Harbour Pet Clinic",
+        notes: "Vancouver Downtown Pet Hospital",
       },
     ],
     skipDuplicates: true,
@@ -324,7 +496,7 @@ export async function seedPets() {
         id: seedUuid("vet:1"),
         petId: petId("sunny"),
         visitedOn: dateOnly(-40),
-        clinicName: "Harbour Pet Clinic",
+        clinicName: "Vancouver Downtown Pet Hospital",
         reason: "Annual wellness exam",
         notes: "All good. Weight on target.",
       },
@@ -332,7 +504,7 @@ export async function seedPets() {
         id: seedUuid("vet:2"),
         petId: petId("sunny"),
         visitedOn: dateOnly(-150),
-        clinicName: "Harbour Pet Clinic",
+        clinicName: "Vancouver Downtown Pet Hospital",
         reason: "Itchy skin and paws",
         notes: "Switched to salmon kibble. Resolved.",
       },
@@ -340,7 +512,7 @@ export async function seedPets() {
         id: seedUuid("vet:3"),
         petId: petId("luna"),
         visitedOn: dateOnly(-70),
-        clinicName: "Harbour Pet Clinic",
+        clinicName: "Vancouver Downtown Pet Hospital",
         reason: "Reduced appetite",
         notes: "Dental check. Symptoms resolved.",
       },
@@ -402,30 +574,31 @@ export async function seedPets() {
     skipDuplicates: true,
   });
 
+  // Real 24-hour clinics (same as the map), instead of made-up 555 numbers.
   await prisma.emergencyContact.createMany({
     data: [
       {
         id: seedUuid("emergency:1"),
         petId: petId("sunny"),
-        clinicName: "Harbour Pet Clinic",
-        phone: "+1 604 555 0188",
-        address: "1285 W Pender Street, Vancouver",
+        clinicName: "Vancouver Downtown Pet Hospital",
+        phone: "604-000-0000",
+        address: "1079 Marinaside Cres, Vancouver, BC",
         notes: "Regular vet",
       },
       {
         id: seedUuid("emergency:2"),
         petId: petId("sunny"),
-        clinicName: "Vancouver Animal Emergency (24h)",
-        phone: "+1 604 555 0911",
-        address: null,
+        clinicName: "VCA Vancouver Animal Emergency (24h)",
+        phone: "604-879-3737",
+        address: "2303 Alberta St, Vancouver, BC",
         notes: "After hours",
       },
       {
         id: seedUuid("emergency:3"),
         petId: petId("luna"),
-        clinicName: "Harbour Pet Clinic",
-        phone: "+1 604 555 0188",
-        address: "1285 W Pender Street, Vancouver",
+        clinicName: "Vancouver Downtown Pet Hospital",
+        phone: "604-000-0000",
+        address: "1079 Marinaside Cres, Vancouver, BC",
         notes: "Regular vet",
       },
     ],

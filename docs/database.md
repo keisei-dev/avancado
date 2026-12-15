@@ -10,17 +10,17 @@ If something here is wrong or unclear, ask the database owner.
 
 ## 1. Overview
 
-| Item                | Value                                                              |
-| ------------------- | ------------------------------------------------------------------ |
-| Database            | PostgreSQL on Supabase (one shared database for the whole team)    |
-| ORM                 | Prisma 7 (stable, **not** the Prisma 8 release candidate)          |
-| Schema (source)     | `prisma/schema.prisma`: 17 enums and 24 tables                     |
-| Migrations          | `prisma/migrations/` (committed to Git)                            |
-| Prisma CLI config   | `prisma7.config.ts` (loads `.env.local`, uses `DIRECT_URL`)        |
-| Generated client    | `src/generated/prisma` (**git-ignored**, created by `npm install`) |
-| Client you import   | `src/lib/prisma/client.ts`                                         |
-| Data model overview | Scope document, section 11 (ERD and table list)                    |
-| Seed scripts        | `prisma/seed/` (`npm run db:seed`, `npm run db:seed:demo`)         |
+| Item                | Value                                                                       |
+| ------------------- | --------------------------------------------------------------------------- |
+| Database            | PostgreSQL on Supabase (one shared database for the whole team)             |
+| ORM                 | Prisma 7 (stable, **not** the Prisma 8 release candidate)                   |
+| Schema (source)     | `prisma/schema.prisma`: 17 enums and 24 tables                              |
+| Migrations          | `prisma/migrations/` (committed to Git)                                     |
+| Prisma CLI config   | `prisma7.config.ts` (loads `.env.local`, uses `DIRECT_URL`)                 |
+| Generated client    | `src/generated/prisma` (**git-ignored**, created by `npm install`)          |
+| Client you import   | `src/lib/prisma/client.ts`                                                  |
+| Data model overview | Scope document, section 11 (ERD and table list)                             |
+| Seed scripts        | `prisma/seed/` (`npm run db:seed`, `npm run db:seed:demo`, `db:demo:reset`) |
 
 Supabase Auth owns passwords and logins. Our `User` table only stores profile
 data, and `User.id` is the same value as the Supabase Auth user id.
@@ -30,7 +30,8 @@ data, and `User.id` is the same value as the Supabase Auth user id.
 ## 2. Environment variables
 
 Put real values only in `.env.local` (never commit it, never paste it in chat,
-issues, or PRs). The same variables must be set in Vercel's project settings.
+issues, or PRs). The same variables must be set in Vercel's project settings,
+except the `SEED_` one.
 
 | Variable                        | Used for                                                            |
 | ------------------------------- | ------------------------------------------------------------------- |
@@ -38,8 +39,17 @@ issues, or PRs). The same variables must be set in Vercel's project settings.
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase public key (`sb_publishable_...`)                          |
 | `DATABASE_URL`                  | Transaction pooler, port **6543**. The app uses it at runtime.      |
 | `DIRECT_URL`                    | Session pooler, port **5432**. Prisma migrations use it (CLI only). |
-| `SEED_MAYA_AUTH_ID`             | Only for running the demo seed: Supabase Auth user id of Maya       |
-| `SEED_ADMIN_AUTH_ID`            | Only for running the demo seed: Supabase Auth user id of the admin  |
+| `SEED_MEMBER_EMAILS`            | Only for running the demo seed: login emails of the 5 team members  |
+
+`SEED_MEMBER_EMAILS` is one line, comma separated:
+
+```bash
+SEED_MEMBER_EMAILS="joy=...,eunjeong=...,togo=...,keisei=...,makoto=..."
+```
+
+It lives in `.env.local` so real email addresses are not committed to Git.
+`SEED_MAYA_AUTH_ID` and `SEED_ADMIN_AUTH_ID` are no longer used. You can delete
+them.
 
 The database password must **not** contain `/ ? @ # :` or other special
 characters. They break the connection string. Use letters and numbers only.
@@ -92,6 +102,7 @@ Rules:
 | `Pet.species`             | Enum: `DOG` or `CAT`.                                                                                                                        |
 | `Pet.isVaccinated`        | The owner's own answer ("Vaccinated" / "Not yet"). It is **not** calculated from `PetVaccine` rows.                                          |
 | `Pet.status`              | `ACTIVE` or `ARCHIVED` (hidden by the owner). Lists of pets must filter `status: "ACTIVE"`. Old sitter requests still link to archived pets. |
+| `SitterRequest` pets      | `petId` is the main pet. **All** pets of the request (1 to 3, the main pet included) are rows in `SitterRequestPet`.                         |
 | `SittingReport.summary`   | `String[]`. An **empty array means "not generated yet"** (Prisma lists cannot be NULL).                                                      |
 | `CommunityPost.likeCount` | A copy of the number of `PostLike` rows. Change it **in the same `prisma.$transaction`** as every `PostLike` insert or delete.               |
 | `Place.location`          | PostGIS point. Prisma cannot write it, so `prisma.place.create()` does not work. Use raw SQL (example below).                                |
@@ -105,15 +116,14 @@ Rules:
 These columns are used by My Profile (Community and Experience tabs) and Edit
 Profile. All of them are optional.
 
-| Column                   | UI label                 | What to know                                                                                                                          |
-| ------------------------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `areaName`               | Location                 | Neighbourhood only, for example `Kitsilano`. Never a street address.                                                                  |
-| `bio`                    | Bio                      | Free text. Validate **max 300 characters** in the app.                                                                                |
-| `sittingExperience`      | Experience (description) | Free text in the user's own words. Validate **max 500 characters** in the app.                                                        |
-| `careSpecies`            | Cares for (Dogs / Cats)  | `Species[]`. An **empty array means "not set"**. Search with `{ has: "CAT" }`.                                                        |
-| `certificateName`        | Certificate              | Optional, for example `Pet First Aid`.                                                                                                |
-| `certificateIssuedBy`    | Certificate issuer       | Optional, for example `St. John Ambulance`. Show only when `certificateName` is set.                                                  |
-| `mutedNotificationTypes` | `NotificationType[]`     | Types the user turned off in Account settings. An **empty array means all on**. Use `isNotificationMuted()`, do not read it directly. |
+| Column                | UI label                 | What to know                                                                         |
+| --------------------- | ------------------------ | ------------------------------------------------------------------------------------ |
+| `areaName`            | Location                 | Neighbourhood only, for example `Kitsilano`. Never a street address.                 |
+| `bio`                 | Bio                      | Free text. Validate **max 300 characters** in the app.                               |
+| `sittingExperience`   | Experience (description) | Free text in the user's own words. Validate **max 500 characters** in the app.       |
+| `careSpecies`         | Cares for (Dogs / Cats)  | `Species[]`. An **empty array means "not set"**. Search with `{ has: "CAT" }`.       |
+| `certificateName`     | Certificate              | Optional, for example `Pet First Aid`.                                               |
+| `certificateIssuedBy` | Certificate issuer       | Optional, for example `St. John Ambulance`. Show only when `certificateName` is set. |
 
 Character limits are checked in the app, not in the database, so a UI change
 does not need a migration.
@@ -260,11 +270,15 @@ After the PR is merged, teammates run `git pull --no-rebase origin dev` and
 
 ## 8. Seed data
 
-| Command                               | What it does                                                                  |
-| ------------------------------------- | ----------------------------------------------------------------------------- |
-| `npm run db:seed`                     | Essential data only (the 7 place categories). Safe for any environment.       |
-| `npm run db:seed:demo`                | Sample data for development (includes `db:seed`).                             |
-| `npm run db:seed:demo:clear -- --yes` | Removes all demo data. Without `--yes` it only explains what it would delete. |
+| Command                               | What it does                                                                 |
+| ------------------------------------- | ---------------------------------------------------------------------------- |
+| `npm run db:seed`                     | Essential data only (the 8 place categories). Safe for any environment.      |
+| `npm run db:seed:demo`                | Sample data for development (includes `db:seed`).                            |
+| `npm run db:demo:reset -- --yes`      | Empties **every** app table, then runs `db:seed:demo`. Used before a demo.   |
+| `npm run db:seed:demo:clear -- --yes` | Removes the `@seed.avancado.test` users and their data, and the demo places. |
+
+Without `--yes`, `db:demo:reset` and `db:seed:demo:clear` only explain what they
+would do.
 
 The demo data is **already in the shared database**. Teammates do not need to
 run these commands. Only the database owner runs them. Ask before you do.
@@ -272,42 +286,53 @@ run these commands. Only the database owner runs them. Ask before you do.
 All seed commands are safe to run again: rows have stable ids (made by
 `seedUuid()`), so a second run updates the same rows instead of creating
 duplicates. Dates in the demo data are relative to the day you run the seed
-("today +/- N days").
+("today +/- N days"), and a re-run refreshes them. Open sitter requests start in
+the future, so run the seed again shortly before a demo.
+
+`db:demo:reset` also deletes test data and real sign-ups (every row except the
+migration history). It does **not** touch Supabase Auth users or Storage files.
 
 ### What is in the demo data
 
-- 12 users with profile fields (area, bio, sitting experience, cares for; 2 users
-  also have a certificate) and 10 approved ID verifications
-- 7 pets (health logs for Sunny and Luna)
-- 22 sitter requests (8 current + 14 completed sittings in the past) with 31
-  applications and 18 reviews
-- 5 community posts with 20 likes
-- 8 map places
-- 4 chats with 9 messages, 3 reports and 3 notifications
+- 17 users (7 can log in) with profile fields and 15 approved ID verifications
+- 17 pets (health logs for Sunny and Luna)
+- 40 sitter requests: 18 current (10 open, 3 matched, 4 done, 1 cancelled) and
+  22 completed sittings in the past, with 57 applications and 30 reviews.
+  3 requests have 2 pets.
+- 16 community posts (3 lost pets, 2 found) with 68 likes
+- 30 map places in 8 categories
+- 11 chats with 23 messages, 3 reports and 10 notifications
 
-The profile texts are the same as in the UI prototype. "Completed sits" and the
-sitter rating are calculated from the seeded requests and reviews, so they do
-**not** match the numbers in the prototype (for example "18 sits" for Maya).
+Profile texts, pets, posts and chats are made up for the demo. "Completed sits"
+and the sitter rating are calculated from the seeded requests and reviews.
+Photos are Unsplash links, except 2 places whose photos are in the
+`place-photos` bucket (do not delete that folder).
 
 ### Demo accounts
 
-All demo emails end with `@seed.avancado.test`.
+| User                                | Email                                  | Can log in?                                    |
+| ----------------------------------- | -------------------------------------- | ---------------------------------------------- |
+| Maya                                | `maya@seed.avancado.test`              | Yes. Sample member with 2 pets.                |
+| Admin                               | `admin@seed.avancado.test`             | Yes. Role `ADMIN`.                             |
+| Joy, Eunjeong, Togo, Keisei, Makoto | Their own email (`SEED_MEMBER_EMAILS`) | Yes. Each has pets, posts, requests and chats. |
+| Others (Daniel, Ava, ...)           | `<name>@seed.avancado.test`            | No. They only exist in the database.           |
 
-| User                      | Email                       | Can log in?                              |
-| ------------------------- | --------------------------- | ---------------------------------------- |
-| Maya                      | `maya@seed.avancado.test`   | Yes (Supabase Auth). Member with 2 pets. |
-| Admin                     | `admin@seed.avancado.test`  | Yes (Supabase Auth). Role `ADMIN`.       |
-| Others (Daniel, Ava, ...) | `<name>@seed.avancado.test` | No. They only exist in the database.     |
+The 7 login accounts must exist in Supabase > Authentication > Users **before**
+the seed runs. The seed finds each account's id by email in `auth.users`, so
+`User.id` always matches the Auth id. If one is missing, the seed stops and says
+which one. To add a login account, create it in the dashboard with **Auto
+Confirm User** checked.
 
-Passwords are **not** in the repository. Ask the database owner.
+Passwords are **not** in the repository and the seed never changes them. Members
+use the password they set themselves. A forgotten password can be reset with
+"Forgot password" on the login page.
 
 ### What is not seeded
 
 Some data from the UI prototype does not fit our schema yet, so it is left out:
 reviews of map places, the "Sponsored" flag on places, and the pet name of
-community posts. `CommunityPost.location` exists, but the demo posts leave it
-empty. The Services place category has no demo place. If you need one of these,
-tell the database owner and we will decide on a schema or seed change.
+community posts. If you need one of these, tell the database owner and we will
+decide on a schema or seed change.
 
 ### Adding more demo data
 
@@ -318,12 +343,15 @@ tell the database owner and we will decide on a schema or seed change.
 4. Write to Prisma Client only. For `Place` use raw SQL (see section 4.3).
 5. If you set a date in the past, set both `createdAt` and `updatedAt`
    yourself, and keep `createdAt` the same as or earlier than `updatedAt`.
+6. A new sitter request needs a `SitterRequestPet` row for every pet in it.
 
 ### Before launch
 
 1. Run `npm run db:seed:demo:clear -- --yes`.
-2. Delete the two demo users in Supabase > Authentication > Users.
-3. Keep `npm run db:seed` data (place categories).
+2. Delete the demo data of the team members' accounts too (their emails are not
+   `@seed.avancado.test`, so `clear` keeps them), or reset and start empty.
+3. Delete the two demo users in Supabase > Authentication > Users.
+4. Keep `npm run db:seed` data (place categories).
 
 ---
 
@@ -339,5 +367,5 @@ tell the database owner and we will decide on a schema or seed change.
 | A query returns an empty list but the table has rows         | You are using `supabase-js` on a table (blocked by RLS). Use Prisma on the server.                            |
 | `P3006` / a migration fails on the "shadow database"         | The shadow database has no Supabase schemas (`storage`, `auth`). Use the hand-written steps in section 7.     |
 | `git pull` says "Need to specify how to reconcile"           | Use `git pull --no-rebase origin dev`.                                                                        |
-| `SEED_MAYA_AUTH_ID is missing or is not a UUID`              | Add the "User UID" of the demo user from Supabase > Authentication > Users to `.env.local`.                   |
+| `No Supabase Auth account for: ...` while seeding            | Create that user in Supabase > Authentication > Users (Auto Confirm), or fix `SEED_MEMBER_EMAILS`.            |
 | `function st_setsrid(...) does not exist` while seeding      | PostGIS functions live in the `extensions` schema. Use `extensions.ST_SetSRID(extensions.ST_MakePoint(...))`. |
