@@ -1,5 +1,4 @@
 // Notion flow: Admin: Log in and Dashboard
-// TODO: implement
 
 import { Suspense } from "react";
 import { connection } from "next/server";
