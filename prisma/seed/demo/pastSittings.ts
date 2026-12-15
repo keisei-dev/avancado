@@ -15,6 +15,7 @@ const AREAS = {
 } as const;
 
 // Completed sittings in the past. "day" = days before the day you run the seed.
+// They give each sitter a rating and a "Completed sits" count on their profile.
 const pastSittings = [
   // Maya as the sitter
   {
@@ -145,6 +146,74 @@ const pastSittings = [
     comment:
       "Pepper is shy, but Liam was patient. Thanks for the daily photos.",
   },
+  // Team members as sitters (so their Experience tab has ratings too)
+  {
+    sitter: "makoto",
+    owner: "emily",
+    pet: "charlie",
+    day: -35,
+    rating: 5,
+    comment:
+      "Makoto was so patient with Charlie on a slow sniffy walk. Great photo updates.",
+  },
+  {
+    sitter: "makoto",
+    owner: "noah",
+    pet: "milo",
+    day: -80,
+    rating: 5,
+    comment: "Milo came back tired and happy. Would book Makoto again.",
+  },
+  {
+    sitter: "joy",
+    owner: "grace",
+    pet: "biscuit",
+    day: -28,
+    rating: 5,
+    comment: "Joy made Biscuit feel right at home. Very caring and on time.",
+  },
+  {
+    sitter: "joy",
+    owner: "sophia",
+    pet: "coco",
+    day: -66,
+    rating: 4,
+    comment: "Friendly and reliable. Coco loved her.",
+  },
+  {
+    sitter: "eunjeong",
+    owner: "sophia",
+    pet: "coco",
+    day: -42,
+    rating: 5,
+    comment:
+      "Eunjeong took Coco for a long seawall walk and sent lovely photos.",
+  },
+  {
+    sitter: "keisei",
+    owner: "emily",
+    pet: "charlie",
+    day: -55,
+    rating: 4,
+    comment: "Careful with Charlie’s medication and very kind.",
+  },
+  {
+    sitter: "keisei",
+    owner: "noah",
+    pet: "milo",
+    day: -100,
+    rating: 5,
+    comment: "Kept up with Milo’s energy without a problem. Thank you!",
+  },
+  {
+    sitter: "togo",
+    owner: "lucas",
+    pet: "pepper",
+    day: -30,
+    rating: 5,
+    comment:
+      "Pepper usually hides from everyone, but she let Togo pet her on day one!",
+  },
 ] as const;
 
 export async function seedPastSittings() {
@@ -176,6 +245,12 @@ export async function seedPastSittings() {
         ...requestData,
         createdAt: dateTime(sitting.day - 3, "09:00"),
       },
+    });
+
+    // The pet in this request (SitterRequestPet), same as the main pet.
+    await prisma.sitterRequestPet.createMany({
+      data: [{ requestId, petId: petId(sitting.pet) }],
+      skipDuplicates: true,
     });
 
     // The sitter was chosen (ACCEPTED). The request is DONE.
