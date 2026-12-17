@@ -22,6 +22,7 @@ export const photos = {
   sleepyCat: unsplash("photo-1610119543575-f4b378c8b287", 900),
   siameseCat: unsplash("photo-1763536132111-222cfdb10dfc", 900),
   gingerWhiteCat: unsplash("photo-1664687589920-9af824b03f9a", 900),
+  beagle: unsplash("photo-1773341753707-f3482456da44", 900),
   spot1: unsplash("photo-1530281700549-e82e7bf110d6", 900),
   spot2: unsplash("photo-1554118811-1e0d58224f24", 900),
   spot3: unsplash("photo-1629909613654-28e377c37b09", 900),
