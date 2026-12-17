@@ -294,7 +294,7 @@ migration history). It does **not** touch Supabase Auth users or Storage files.
 
 ### What is in the demo data
 
-- 17 users (7 can log in) with profile fields and 15 approved ID verifications
+- 17 users (7 can log in) with profile fields; 10 are verified (approved ID check), 7 are not
 - 17 pets (health logs for Sunny and Luna)
 - 40 sitter requests: 18 current (10 open, 3 matched, 4 done, 1 cancelled) and
   22 completed sittings in the past, with 57 applications and 30 reviews.

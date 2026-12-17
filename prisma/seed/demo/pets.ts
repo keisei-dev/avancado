@@ -51,7 +51,7 @@ const pets = [
     gender: "MALE",
     isNeutered: true,
     isVaccinated: false,
-    imageUrl: photos.dog2,
+    imageUrl: photos.beagle,
     addedDaysAgo: 800,
     notes:
       "Senior and gentle. Takes a joint supplement with breakfast (in the blue jar). Slow walker who loves to sniff. Pulls toward squirrels.",
